@@ -343,6 +343,12 @@
             <tbody id="admin-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
           </table>
         </div>
+
+        <!-- Lone Palm Course Tee Yardage Summary -->
+        <div class="bg-slate-50 rounded-2xl p-3 sm:p-4 border border-slate-200 space-y-2">
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Lone Palm Course Tee Yardages (Par 72)</div>
+          <div id="course-tee-summary" class="flex flex-wrap gap-2 text-xs font-bold text-slate-700"></div>
+        </div>
       </div>
     </section>
 
@@ -465,7 +471,7 @@
       'use strict';
 
       // ============================================================
-      // 1. COURSE DATA — LONE PALM GOLF CLUB (PAR 72, 7 TEES)
+      // 1. COURSE DATA — LONE PALM GOLF CLUB (18 HOLES, 7 TEES, PAR 72)
       // ============================================================
       const PAR = [4, 5, 4, 3, 5, 3, 4, 4, 4, 4, 5, 4, 3, 4, 3, 4, 5, 4];
       const MENS_SI = [9, 17, 5, 1, 13, 11, 15, 3, 7, 12, 18, 6, 16, 2, 10, 8, 14, 4];
@@ -484,7 +490,7 @@
 
       const STORAGE_KEY = 'lone_palm_golf_manager_v1';
 
-      // Clean empty master pool — zero pre-populated players or fake names
+      // Clean empty master pool — zero pre-populated fake players
       const DEFAULT_MASTER_POOL = [];
 
       // ============================================================
@@ -661,6 +667,11 @@
         return arr[holeIdx] || 0;
       }
 
+      function getTotalYardage(tee) {
+        const arr = TEE_YARDAGES[tee] || TEE_YARDAGES['Tee 3'];
+        return arr.reduce((sum, yds) => sum + yds, 0);
+      }
+
       function ensureScoreArray(playerId) {
         if (!Array.isArray(state.scores[playerId]) || state.scores[playerId].length !== 18) {
           state.scores[playerId] = Array(18).fill(null);
@@ -731,7 +742,7 @@
       }
 
       function teeOptionsHtml(selected) {
-        return TEES.map(t => `<option value="${escapeHtml(t)}" ${t === selected ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+        return TEES.map(t => `<option value="${escapeHtml(t)}" ${t === selected ? 'selected' : ''}>${escapeHtml(t)} (${getTotalYardage(t)} yds)</option>`).join('');
       }
 
       function populateStaticDropdowns() {
@@ -739,6 +750,13 @@
         const aTee = document.getElementById('admin-add-tee');
         if (rTee) rTee.innerHTML = teeOptionsHtml('Tee 3');
         if (aTee) aTee.innerHTML = teeOptionsHtml('Tee 3');
+
+        const summary = document.getElementById('course-tee-summary');
+        if (summary) {
+          summary.innerHTML = TEES.map(t =>
+            `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">${escapeHtml(t)}: ${getTotalYardage(t)} yds</span>`
+          ).join('');
+        }
       }
 
       // ============================================================
