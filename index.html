@@ -43,7 +43,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Top Navigation Header -->
+  <!-- Header -->
   <header class="bg-golf-green text-white shadow-md sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -62,7 +62,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btn-new-game" type="button" class="admin-only-control px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm transition">
+        <button id="btn-new-game" type="button" class="admin-only-control px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
           New Game
         </button>
         <button id="btn-admin-unlock" type="button" class="hidden px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition">
@@ -102,7 +102,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Round Roster</h2>
-            <p class="text-xs text-slate-500">Direct Handicap Mode &bull; Standard HCP subtracts on hard holes; plus HCP (-2 = +2) adds on easiest holes.</p>
+            <p class="text-xs text-slate-500">Direct Handicap Mode &bull; Handicaps are used as-is (no USGA allowance math).</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-open-master-picker" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-golf-green border border-emerald-200 text-xs font-extrabold transition">
@@ -304,7 +304,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Master Player Pool (Admin)</h2>
-            <p class="text-xs text-slate-500">Persistent directory of Lone Palm golfers, default tees, handicaps, phones &amp; Admin status.</p>
+            <p class="text-xs text-slate-500">Persistent directory of returning Lone Palm golfers, default tees, handicaps, phones &amp; Admin status.</p>
           </div>
           <input id="admin-search-input" type="search" placeholder="Search master pool..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
@@ -344,10 +344,15 @@
           </table>
         </div>
 
-        <!-- Lone Palm Course Tee Yardage Summary -->
+        <!-- Lone Palm Course Tee Reference -->
         <div class="bg-slate-50 rounded-2xl p-3 sm:p-4 border border-slate-200 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Lone Palm Course Tee Yardages (Par 72)</div>
-          <div id="course-tee-summary" class="flex flex-wrap gap-2 text-xs font-bold text-slate-700"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Lone Palm Course Tee Yardages (Par 72)</h3>
+              <p class="text-[11px] text-slate-500">All 7 tee boxes active across Roster, Scorecards, and Admin.</p>
+            </div>
+            <div id="course-tee-summary" class="flex flex-wrap gap-1.5 text-[11px] font-bold text-slate-700"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -384,7 +389,7 @@
       </div>
       <div class="p-5 space-y-3">
         <p class="text-xs text-slate-600">One player per line: <span class="font-bold">Name, HCP, Tee (optional), Phone (optional)</span></p>
-        <textarea id="bulk-paste-text" rows="6" placeholder="Name, 12, Tee 3, 863-555-0199" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+        <textarea id="bulk-paste-text" rows="6" placeholder="Name, 12, Tee 3, 863-555-0100&#10;Name, 18, Tee 4.5" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
         <div class="flex justify-end gap-2">
           <button type="button" data-close-modal="modal-bulk-paste" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Cancel</button>
           <button id="btn-bulk-import-submit" type="button" class="px-5 py-2 rounded-xl bg-golf-green text-white text-sm font-extrabold">Import Players</button>
@@ -431,20 +436,6 @@
     </div>
   </div>
 
-  <!-- New Game Confirm Modal -->
-  <div id="modal-new-game" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 bg-rose-50">
-        <h3 class="text-base font-extrabold text-rose-900">Start New Game?</h3>
-        <p class="text-xs text-rose-700 mt-0.5">Clears all current round players, teams, scores, blind draw state, sent SMS marks, and Birdie Box triggers. Your Master Pool stays intact.</p>
-      </div>
-      <div class="p-5 flex justify-end gap-2">
-        <button type="button" data-close-modal="modal-new-game" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold">Cancel</button>
-        <button id="btn-confirm-new-game" type="button" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold">Clear &amp; Start New Game</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Hole 11 Birdie Box Reminder Modal -->
   <div id="modal-birdie-box" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden text-center border-4 border-amber-400">
@@ -471,7 +462,7 @@
       'use strict';
 
       // ============================================================
-      // 1. COURSE DATA — LONE PALM GOLF CLUB (18 HOLES, 7 TEES, PAR 72)
+      // 1. COURSE DATA — LONE PALM GOLF CLUB (7 TEES, PAR 72)
       // ============================================================
       const PAR = [4, 5, 4, 3, 5, 3, 4, 4, 4, 4, 5, 4, 3, 4, 3, 4, 5, 4];
       const MENS_SI = [9, 17, 5, 1, 13, 11, 15, 3, 7, 12, 18, 6, 16, 2, 10, 8, 14, 4];
@@ -490,11 +481,8 @@
 
       const STORAGE_KEY = 'lone_palm_golf_manager_v1';
 
-      // Clean empty master pool — zero pre-populated fake players
-      const DEFAULT_MASTER_POOL = [];
-
       // ============================================================
-      // 2. STATE & UI MEMORY
+      // 2. STATE & UI MEMORY (CLEAN START — NO PRESET PLAYERS)
       // ============================================================
       let state = {
         roundCode: 'LP01',
@@ -522,7 +510,7 @@
       };
 
       // ============================================================
-      // 3. HELPERS & PERSISTENCE (LOCAL + FIRESTORE)
+      // 3. HELPERS
       // ============================================================
       function uid(prefix = 'id') {
         return `${prefix}_${Math.random().toString(36).slice(2, 8)}`;
@@ -562,34 +550,23 @@
         }
       }
 
-      function syncPool() {
-        if (typeof window.syncMasterPoolToCloud === 'function') {
-          window.syncMasterPoolToCloud(state.masterPool);
-        }
-      }
-
       window.applyRemoteRoundData = function (remoteData) {
-        if (!remoteData || typeof remoteData !== 'object') return;
-        state = Object.assign({}, state, {
-          roundCode: remoteData.roundCode !== undefined ? remoteData.roundCode : state.roundCode,
-          masterPool: Array.isArray(remoteData.masterPool) ? remoteData.masterPool : state.masterPool,
-          players: Array.isArray(remoteData.players) ? remoteData.players : state.players,
-          teams: Array.isArray(remoteData.teams) ? remoteData.teams : state.teams,
-          scores: remoteData.scores && typeof remoteData.scores === 'object' ? remoteData.scores : state.scores,
-          blindDrawRevealed: remoteData.blindDrawRevealed !== undefined ? !!remoteData.blindDrawRevealed : state.blindDrawRevealed,
-          tieSplit: remoteData.tieSplit !== undefined ? !!remoteData.tieSplit : state.tieSplit,
-          skinsCarry: remoteData.skinsCarry !== undefined ? !!remoteData.skinsCarry : state.skinsCarry,
-          smsSent: remoteData.smsSent && typeof remoteData.smsSent === 'object' ? remoteData.smsSent : state.smsSent,
-          birdieBoxShown: remoteData.birdieBoxShown && typeof remoteData.birdieBoxShown === 'object' ? remoteData.birdieBoxShown : state.birdieBoxShown
-        });
+        if (!remoteData) return;
+        state = Object.assign({
+          roundCode: state.roundCode || 'LP01',
+          masterPool: [],
+          players: [],
+          teams: [],
+          scores: {},
+          blindDrawRevealed: false,
+          tieSplit: true,
+          skinsCarry: false,
+          smsSent: {},
+          birdieBoxShown: {}
+        }, remoteData);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.warn('localStorage remote sync skipped:', err);
-        }
-        if (!ui.participantMode && !getTeamById(ui.activeTeamId)) {
-          ui.activeTeamId = state.teams[0]?.id || null;
-        }
+        } catch (err) {}
         renderAll();
       };
 
@@ -611,9 +588,6 @@
             smsSent: {},
             birdieBoxShown: {}
           }, parsed);
-          if (!Array.isArray(state.masterPool)) state.masterPool = [];
-          if (!Array.isArray(state.players)) state.players = [];
-          if (!Array.isArray(state.teams)) state.teams = [];
           return true;
         } catch (err) {
           return false;
@@ -631,11 +605,6 @@
         return `$${Number(n).toFixed(2)}`;
       }
 
-      function fmtHcp(hcp) {
-        const h = Number(hcp) || 0;
-        return h < 0 ? `+${Math.abs(h)}` : `${h}`;
-      }
-
       function getPlayerById(id) {
         return state.players.find(p => p.id === id) || null;
       }
@@ -644,9 +613,6 @@
         return state.teams.find(t => t.id === id) || null;
       }
 
-      // Direct Handicap Mode:
-      // Standard HCP (> 0): subtracts strokes (-1 / -2) on hardest holes first (lowest SI: 1, 2, 3...)
-      // Plus HCP (< 0): adds strokes (+1 / +2) on easiest holes first (highest SI: 18, 17, 16...)
       function getStrokesOnHole(hcp, holeIdx) {
         const h = Math.round(Number(hcp) || 0);
         const si = MENS_SI[holeIdx];
@@ -751,37 +717,16 @@
         if (rTee) rTee.innerHTML = teeOptionsHtml('Tee 3');
         if (aTee) aTee.innerHTML = teeOptionsHtml('Tee 3');
 
-        const summary = document.getElementById('course-tee-summary');
-        if (summary) {
-          summary.innerHTML = TEES.map(t =>
-            `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200">${escapeHtml(t)}: ${getTotalYardage(t)} yds</span>`
+        const summaryEl = document.getElementById('course-tee-summary');
+        if (summaryEl) {
+          summaryEl.innerHTML = TEES.map(t =>
+            `<span class="px-2 py-1 rounded-lg bg-white border border-slate-200">${escapeHtml(t)}: ${getTotalYardage(t)} yds</span>`
           ).join('');
         }
       }
 
       // ============================================================
-      // 4. NEW GAME RESET
-      // ============================================================
-      function startNewGame() {
-        const randomNum = Math.floor(1000 + Math.random() * 9000);
-        state.roundCode = `LP${randomNum}`;
-        state.players = [];
-        state.teams = [];
-        state.scores = {};
-        state.blindDrawRevealed = false;
-        state.smsSent = {};
-        state.birdieBoxShown = {};
-        ui.activeTeamId = null;
-        ui.activeHole = 0;
-        ui.activeTab = 'roster';
-        document.getElementById('modal-new-game').classList.add('hidden');
-        saveLocal();
-        renderAll();
-        showToast(`New game started (${state.roundCode}). Master Pool preserved.`, 'success');
-      }
-
-      // ============================================================
-      // 5. MUTUAL PAIRING & TEAM GENERATION
+      // 4. MUTUAL PAIRING & TEAM GENERATION
       // ============================================================
       function setPair(playerId, targetId) {
         const p = getPlayerById(playerId);
@@ -833,8 +778,7 @@
         if (n === 0) {
           state.teams = [];
           saveLocal();
-          renderAll();
-          if (!silent) showToast('Add players to the roster before generating teams.', 'error');
+          renderTeams();
           return;
         }
         const sizes = computeTeamSizes(n);
@@ -846,7 +790,7 @@
           blindDrawIds: []
         }));
 
-        const units = buildPairingUnits();
+        let units = buildPairingUnits();
         if (mode === 'random') {
           for (let i = units.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -896,7 +840,7 @@
       }
 
       // ============================================================
-      // 6. POST-ROUND BLIND DRAW
+      // 5. POST-ROUND BLIND DRAW
       // ============================================================
       function performBlindDraw() {
         const max = getMaxTeamSize();
@@ -942,7 +886,7 @@
       }
 
       // ============================================================
-      // 7. LINKS & SMS HELPERS
+      // 6. LINKS & SMS HELPERS
       // ============================================================
       function getTeamLink(teamId) {
         const base = window.location.href.split('?')[0];
@@ -971,7 +915,7 @@
       }
 
       // ============================================================
-      // 8. SCORING & PAYOUT CALCULATIONS ($20 BUY-IN)
+      // 7. SCORING & PAYOUT CALCULATIONS
       // ============================================================
       function getTeamHoleNetData(team, holeIdx) {
         const members = getTeamMembers(team, true);
@@ -1086,7 +1030,7 @@
       }
 
       // ============================================================
-      // 9. RENDERING FUNCTIONS
+      // 8. RENDERING FUNCTIONS
       // ============================================================
       function renderAll() {
         document.getElementById('header-round-code').textContent = state.roundCode;
@@ -1121,7 +1065,7 @@
         const tbody = document.getElementById('roster-tbody');
         if (!tbody) return;
         if (!state.players.length) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm font-medium">No players in round yet. Add a player above, use Bulk Paste, or open Master Picker.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-sm font-medium">No players in round yet. Add players above or open Master Picker.</td></tr>`;
           return;
         }
         tbody.innerHTML = state.players.map((p, idx) => {
@@ -1162,7 +1106,7 @@
         const grid = document.getElementById('teams-grid');
         if (!grid) return;
         if (!state.teams.length) {
-          grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-500 text-sm font-medium">No teams generated yet. Add players on Tab 1 and click Generate Random or Balanced Teams.</div>`;
+          grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-500 text-sm font-medium">No teams generated yet. Add players on Tab 1, then click Generate Random or Balanced Teams.</div>`;
           return;
         }
         grid.innerHTML = state.teams.map(t => {
@@ -1194,7 +1138,7 @@
                           ${escapeHtml(m.name)}
                           ${m.isBlind ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">Blind Draw</span>` : ''}
                         </div>
-                        <div class="text-[11px] text-slate-500 font-medium">${escapeHtml(m.tee)} &bull; HCP ${escapeHtml(fmtHcp(m.hcp))} ${m.phone ? `&bull; ${escapeHtml(m.phone)}` : ''}</div>
+                        <div class="text-[11px] text-slate-500 font-medium">${escapeHtml(m.tee)} (${getTotalYardage(m.tee)} yds) &bull; HCP ${escapeHtml(m.hcp < 0 ? `+${Math.abs(m.hcp)}` : m.hcp)} ${m.phone ? `&bull; ${escapeHtml(m.phone)}` : ''}</div>
                       </div>
                       ${!m.isBlind ? `
                         <a href="${escapeHtml(smsHref)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-golf-green border border-emerald-200 text-xs font-extrabold">
@@ -1289,12 +1233,8 @@
                   </div>
                   <div class="flex items-center gap-2 mt-1 text-xs font-bold text-slate-500 flex-wrap">
                     <span>${escapeHtml(p.tee)} &bull; ${yds} yds</span>
-                    <span>&bull; HCP ${escapeHtml(fmtHcp(p.hcp))}</span>
-                    ${e.strokes > 0
-                      ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-black">-${e.strokes} stroke${e.strokes > 1 ? 's' : ''}</span>`
-                      : e.strokes < 0
-                        ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 font-black">+${Math.abs(e.strokes)} stroke${Math.abs(e.strokes) > 1 ? 's' : ''}</span>`
-                        : ''}
+                    <span>&bull; HCP ${escapeHtml(p.hcp < 0 ? `+${Math.abs(p.hcp)}` : p.hcp)}</span>
+                    ${e.strokes > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-black">-${e.strokes} stroke${e.strokes > 1 ? 's' : ''}</span>` : e.strokes < 0 ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 font-black">+${Math.abs(e.strokes)} stroke${Math.abs(e.strokes) > 1 ? 's' : ''}</span>` : ''}
                   </div>
                 </div>
 
@@ -1427,27 +1367,23 @@
 
         const lb = document.getElementById('leaderboard-tbody');
         const sortedStats = [...res.teamStats].sort((a, b) => (a.totalVsPar ?? 999) - (b.totalVsPar ?? 999));
-        if (!sortedStats.length) {
-          lb.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs font-medium">No teams or scores yet.</td></tr>`;
-        } else {
-          lb.innerHTML = sortedStats.map(ts => {
-            const isF = res.frontWinners.includes(ts.team.id);
-            const isB = res.backWinners.includes(ts.team.id);
-            const isT = res.totalWinners.includes(ts.team.id);
-            return `
-              <tr class="hover:bg-slate-50">
-                <td class="py-3 px-4 font-extrabold text-slate-900">
-                  ${escapeHtml(ts.team.name)}
-                  <div class="text-[10px] text-slate-400 font-semibold">${ts.totalHoles}/18 holes</div>
-                </td>
-                <td class="py-3 px-3 text-center font-bold ${isF ? 'text-golf-green' : 'text-slate-700'}">${fmtVsPar(ts.frontVsPar)} ${isF ? '★' : ''}</td>
-                <td class="py-3 px-3 text-center font-bold ${isB ? 'text-golf-green' : 'text-slate-700'}">${fmtVsPar(ts.backVsPar)} ${isB ? '★' : ''}</td>
-                <td class="py-3 px-3 text-center font-black ${isT ? 'text-golf-green' : 'text-slate-900'}">${fmtVsPar(ts.totalVsPar)} ${isT ? '★' : ''}</td>
-                <td class="py-3 px-4 text-right font-black text-golf-green">${fmtMoney(ts.payout)}</td>
-              </tr>
-            `;
-          }).join('');
-        }
+        lb.innerHTML = sortedStats.map(ts => {
+          const isF = res.frontWinners.includes(ts.team.id);
+          const isB = res.backWinners.includes(ts.team.id);
+          const isT = res.totalWinners.includes(ts.team.id);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-3 px-4 font-extrabold text-slate-900">
+                ${escapeHtml(ts.team.name)}
+                <div class="text-[10px] text-slate-400 font-semibold">${ts.totalHoles}/18 holes</div>
+              </td>
+              <td class="py-3 px-3 text-center font-bold ${isF ? 'text-golf-green' : 'text-slate-700'}">${fmtVsPar(ts.frontVsPar)} ${isF ? '★' : ''}</td>
+              <td class="py-3 px-3 text-center font-bold ${isB ? 'text-golf-green' : 'text-slate-700'}">${fmtVsPar(ts.backVsPar)} ${isB ? '★' : ''}</td>
+              <td class="py-3 px-3 text-center font-black ${isT ? 'text-golf-green' : 'text-slate-900'}">${fmtVsPar(ts.totalVsPar)} ${isT ? '★' : ''}</td>
+              <td class="py-3 px-4 text-right font-black text-golf-green">${fmtMoney(ts.payout)}</td>
+            </tr>
+          `;
+        }).join('');
 
         const skinsEl = document.getElementById('skins-container');
         skinsEl.innerHTML = res.skinResults.map(s => `
@@ -1470,18 +1406,14 @@
           return { p, teamName: team ? team.name : '—', skinsWon, totalWon };
         }).sort((a, b) => b.totalWon - a.totalWon);
 
-        if (!rows.length) {
-          indBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400 text-xs font-medium">No players in round yet.</td></tr>`;
-        } else {
-          indBody.innerHTML = rows.map(r => `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-4 font-bold text-slate-900 text-xs">${escapeHtml(r.p.name)}</td>
-              <td class="py-2.5 px-3 text-slate-500 text-xs font-semibold">${escapeHtml(r.teamName)}</td>
-              <td class="py-2.5 px-3 text-center font-bold text-slate-700 text-xs">${r.skinsWon || '—'}</td>
-              <td class="py-2.5 px-4 text-right font-black text-golf-green text-xs">${fmtMoney(r.totalWon)}</td>
-            </tr>
-          `).join('');
-        }
+        indBody.innerHTML = rows.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-bold text-slate-900 text-xs">${escapeHtml(r.p.name)}</td>
+            <td class="py-2.5 px-3 text-slate-500 text-xs font-semibold">${escapeHtml(r.teamName)}</td>
+            <td class="py-2.5 px-3 text-center font-bold text-slate-700 text-xs">${r.skinsWon || '—'}</td>
+            <td class="py-2.5 px-4 text-right font-black text-golf-green text-xs">${fmtMoney(r.totalWon)}</td>
+          </tr>
+        `).join('');
       }
 
       function renderAdmin() {
@@ -1490,7 +1422,7 @@
         if (!tbody) return;
         const filtered = state.masterPool.filter(m => !search || m.name.toLowerCase().includes(search) || (m.phone || '').includes(search));
         if (!filtered.length) {
-          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm font-medium">${search ? 'No matching golfers in Master Pool.' : 'Master Pool is empty. Add golfers above to build your directory.'}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs font-medium">No golfers in Master Pool yet. Add golfers above to save them for future rounds.</td></tr>`;
           return;
         }
         tbody.innerHTML = filtered.map(m => `
@@ -1523,10 +1455,6 @@
       function renderSmsModal() {
         const body = document.getElementById('sms-modal-body');
         if (!body) return;
-        if (!state.teams.length) {
-          body.innerHTML = `<div class="py-6 text-center text-slate-500 text-xs font-medium">Generate teams first on Tab 2.</div>`;
-          return;
-        }
         body.innerHTML = state.teams.map(t => {
           const link = getTeamLink(t.id);
           const members = getTeamMembers(t, false);
@@ -1564,7 +1492,7 @@
         const list = document.getElementById('master-picker-list');
         if (!list) return;
         if (!state.masterPool.length) {
-          list.innerHTML = `<div class="col-span-full py-6 text-center text-slate-400 text-xs font-medium">No golfers in Master Pool yet. Add golfers on Tab 5 Admin.</div>`;
+          list.innerHTML = `<div class="col-span-full py-6 text-center text-slate-400 text-xs font-medium">Master Pool is empty. Add golfers on the 5. Admin tab first.</div>`;
           return;
         }
         list.innerHTML = state.masterPool.map(m => {
@@ -1574,7 +1502,7 @@
               <input type="checkbox" data-picker-id="${escapeHtml(m.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded accent-emerald-800" />
               <div class="min-w-0">
                 <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(m.name)}</div>
-                <div class="text-[11px] text-slate-500">${escapeHtml(m.tee)} &bull; HCP ${escapeHtml(fmtHcp(m.hcp))}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(m.tee)} &bull; HCP ${escapeHtml(m.hcp < 0 ? `+${Math.abs(m.hcp)}` : m.hcp)}</div>
               </div>
             </label>
           `;
@@ -1582,7 +1510,7 @@
       }
 
       // ============================================================
-      // 10. ACTIONS: ADD PLAYER, SCORE ENTRY, BIRDIE BOX
+      // 9. ACTIONS: ADD PLAYER, SCORE ENTRY, BIRDIE BOX
       // ============================================================
       function addRosterPlayer() {
         const nameEl = document.getElementById('roster-add-name');
@@ -1632,7 +1560,6 @@
         phoneEl.value = '';
         adminEl.checked = false;
         saveLocal();
-        syncPool();
         renderAdmin();
         showToast(`Added ${m.name} to Master Pool!`, 'success');
       }
@@ -1670,7 +1597,7 @@
       }
 
       // ============================================================
-      // 11. EVENT BINDINGS
+      // 10. EVENT BINDINGS
       // ============================================================
       function bindEvents() {
         document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -1681,9 +1608,26 @@
         });
 
         document.getElementById('btn-new-game').addEventListener('click', () => {
-          document.getElementById('modal-new-game').classList.remove('hidden');
+          if (!confirm('Start a new game? This removes all current round players, teams, and scores (your Master Pool stays saved).')) {
+            return;
+          }
+          state.roundCode = 'LP' + Math.floor(10 + Math.random() * 90);
+          state.players = [];
+          state.teams = [];
+          state.scores = {};
+          state.blindDrawRevealed = false;
+          state.smsSent = {};
+          state.birdieBoxShown = {};
+          ui.activeTeamId = null;
+          ui.activeHole = 0;
+          ui.activeTab = 'roster';
+          if (typeof window.setCloudRoundId === 'function') {
+            window.setCloudRoundId(state.roundCode);
+          }
+          saveLocal();
+          renderAll();
+          showToast(`New game started (${state.roundCode}). Add players to begin!`, 'success');
         });
-        document.getElementById('btn-confirm-new-game').addEventListener('click', startNewGame);
 
         document.getElementById('btn-admin-unlock').addEventListener('click', () => {
           ui.participantMode = false;
@@ -1767,7 +1711,6 @@
           document.getElementById('modal-tee-change').classList.add('hidden');
           ui.pendingTeeChange = null;
           saveLocal();
-          syncPool();
           renderAll();
           showToast('Tee & handicap updated!', 'success');
         });
@@ -1925,7 +1868,6 @@
           else if (el.dataset.action === 'admin-phone') m.phone = el.value.trim();
           else if (el.dataset.action === 'admin-isadmin') m.isAdmin = el.checked;
           saveLocal();
-          syncPool();
           renderAdmin();
         });
         document.getElementById('admin-tbody').addEventListener('click', e => {
@@ -1933,13 +1875,12 @@
           if (!btn) return;
           state.masterPool = state.masterPool.filter(m => m.id !== btn.dataset.id);
           saveLocal();
-          syncPool();
           renderAdmin();
         });
       }
 
       // ============================================================
-      // 12. INITIALIZATION (CLEAN 0-PLAYER START)
+      // 11. INITIALIZATION
       // ============================================================
       function init() {
         populateStaticDropdowns();
@@ -1947,21 +1888,19 @@
 
         const params = new URLSearchParams(window.location.search);
         const urlRound = params.get('round');
+        const urlTeam = params.get('team');
+
         if (urlRound) {
           state.roundCode = urlRound;
         }
-
-        if (!getTeamById(ui.activeTeamId)) {
-          ui.activeTeamId = state.teams[0]?.id || null;
-        }
-
-        const urlTeam = params.get('team');
-        if (urlTeam && getTeamById(urlTeam)) {
+        if (urlTeam) {
           ui.participantMode = true;
           ui.isPreviewingTeam = false;
           ui.participantTeamId = urlTeam;
           ui.activeTeamId = urlTeam;
           ui.activeTab = 'scorecards';
+        } else if (!getTeamById(ui.activeTeamId)) {
+          ui.activeTeamId = state.teams[0]?.id || null;
         }
 
         renderAll();
@@ -1972,7 +1911,6 @@
     })();
   </script>
 
-  <!-- Firebase Firestore Live Sync -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -1991,22 +1929,38 @@
     const db = getFirestore(app);
 
     const params = new URLSearchParams(window.location.search);
-    const roundId = params.get("round") || "live-round";
-    const roundRef = doc(db, "rounds", roundId);
+    let currentRoundId = params.get("round") || "LP01";
+    let roundRef = doc(db, "rounds", currentRoundId);
     const poolRef = doc(db, "masterPool", "default");
-
+    let unsubscribeRound = null;
     let isRemoteUpdate = false;
 
-    onSnapshot(roundRef, (snap) => {
-      if (snap.exists() && typeof window.applyRemoteRoundData === "function") {
-        isRemoteUpdate = true;
-        window.applyRemoteRoundData(snap.data());
-        isRemoteUpdate = false;
-      }
-    });
+    function subscribeToRound(roundId) {
+      if (unsubscribeRound) unsubscribeRound();
+      currentRoundId = roundId;
+      roundRef = doc(db, "rounds", roundId);
+      unsubscribeRound = onSnapshot(roundRef, (snap) => {
+        if (snap.exists() && typeof window.applyRemoteRoundData === "function") {
+          isRemoteUpdate = true;
+          window.applyRemoteRoundData(snap.data());
+          isRemoteUpdate = false;
+        }
+      });
+    }
+
+    subscribeToRound(currentRoundId);
+
+    window.setCloudRoundId = (newRoundId) => {
+      if (!newRoundId || newRoundId === currentRoundId) return;
+      subscribeToRound(newRoundId);
+    };
 
     window.syncRoundToCloud = async (roundData) => {
       if (isRemoteUpdate) return;
+      const targetId = roundData?.roundCode || currentRoundId;
+      if (targetId !== currentRoundId) {
+        subscribeToRound(targetId);
+      }
       try {
         await setDoc(roundRef, roundData, { merge: true });
       } catch (err) {
