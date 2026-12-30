@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    /* Lone Palm Golf Club theme tokens & responsive rules */
     :root {
       --golf-green: #14532d;
       --golf-green-dark: #0f3d21;
@@ -65,8 +64,8 @@
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <a id="btn-side-bets" href="bets.html" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
-  Side Bets
-</a>
+          Side Bets
+        </a>
         <button id="btn-new-game" type="button" class="admin-only-control px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
           New Game
         </button>
@@ -457,6 +456,26 @@
     </div>
   </div>
 
+  <!-- Non-Admin Join Game Modal (?join=1) -->
+  <div id="modal-join-game" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="bg-golf-green text-white px-5 py-4 text-center">
+        <div class="text-3xl mb-1">⛳</div>
+        <h3 class="text-lg font-extrabold tracking-tight">Join Lone Palm Game</h3>
+        <p class="text-xs text-emerald-100 mt-0.5">Enter the 4-character round code (e.g. LP29)</p>
+      </div>
+      <div class="p-5 space-y-4">
+        <input id="join-round-code-input" type="text" maxlength="6" autocapitalize="characters" autocomplete="off"
+          placeholder="LP29"
+          class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 text-center text-2xl font-black uppercase tracking-widest text-slate-900 focus:border-emerald-700 focus:outline-none" />
+        <button id="btn-join-game-submit" type="button"
+          class="w-full py-3.5 rounded-2xl bg-golf-green hover-bg-golf-green text-white text-base font-extrabold shadow-sm transition cursor-pointer">
+          Join Game
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
   <script>
@@ -484,7 +503,7 @@
       const STORAGE_KEY = 'lone_palm_golf_manager_v1';
 
       // ============================================================
-      // 2. CLEAN IN-MEMORY STATE (NO PRESET PLAYERS)
+      // 2. CLEAN IN-MEMORY STATE
       // ============================================================
       let state = {
         roundCode: 'LP01',
@@ -662,7 +681,6 @@
         return val > 0 ? `+${val}` : `${val}`;
       }
 
-      // Whole dollars rounded down (e.g., $24)
       function fmtMoney(n) {
         if (!n || isNaN(n)) return '$0';
         return `$${Math.floor(Number(n))}`;
@@ -681,8 +699,6 @@
         return state.teams.find(t => t.id === id) || null;
       }
 
-      // Direct handicap mode: positive HCP subtracts strokes on lowest SI holes;
-      // negative/plus HCP adds strokes on highest SI holes.
       function getStrokesOnHole(hcp, holeIdx) {
         const h = Math.round(Number(hcp) || 0);
         const si = MENS_SI[holeIdx];
@@ -754,7 +770,6 @@
         return Math.min(3, Math.max(1, team.memberIds.length));
       }
 
-      // Strictly caps every team at <= 5 players; for n > 5 uses numTeams = Math.ceil(n / 5)
       function computeTeamSizes(n) {
         if (n <= 0) return [];
         if (n <= 5) return [n];
@@ -1081,7 +1096,6 @@
           };
         });
 
-        // Round down each winner's share to nearest whole dollar
         function awardPot(key, pot) {
           const elig = teamStats.filter(ts => ts[key] !== null);
           if (!elig.length || pot <= 0) return [];
@@ -1149,7 +1163,7 @@
           if (rc) rc.textContent = state.roundCode;
           if (pc) pc.textContent = state.players.length;
           const sbBtn = document.getElementById('btn-side-bets');
-if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`;
+          if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`;
           renderTabs();
           renderRoster();
           renderTeams();
@@ -1309,7 +1323,7 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
           ui.activeTeamId = state.teams[0].id;
         }
 
-        const visibleTeams = ui.participantMode
+        const visibleTeams = (ui.participantMode && ui.participantTeamId)
           ? state.teams.filter(t => t.id === ui.activeTeamId)
           : state.teams;
 
@@ -1735,6 +1749,10 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
       }
 
       function startNewGame() {
+        if (ui.participantMode) {
+          showToast('Admin access required to start a new game.', 'error');
+          return;
+        }
         state.roundCode = 'LP' + Math.floor(10 + Math.random() * 90);
         state.players = [];
         state.teams = [];
@@ -1757,12 +1775,44 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
         showToast(`New game started (${state.roundCode}). Add players to begin!`, 'success');
       }
 
+      function submitJoinCode() {
+        const input = document.getElementById('join-round-code-input');
+        const code = (input?.value || '').trim().toUpperCase();
+        if (code.length < 4) {
+          showToast('Please enter the 4-character round code (e.g. LP29).', 'error');
+          return;
+        }
+        state.roundCode = code;
+        state.teams = [];
+        state.players = [];
+        state.scores = {};
+        ui.participantMode = true;
+        ui.isPreviewingTeam = false;
+        ui.participantTeamId = null;
+        ui.activeTeamId = null;
+        ui.activeTab = 'scorecards';
+        ui.awaitingCloudRound = true;
+
+        const modal = document.getElementById('modal-join-game');
+        if (modal) modal.classList.add('hidden');
+
+        if (typeof window.setCloudRoundId === 'function') {
+          window.setCloudRoundId(code);
+        }
+        renderAll();
+        showToast(`Joining Round ${code}...`, 'info');
+      }
+
       function bindEvents() {
-        // Delegated click handler on document so dynamic & static controls always respond
         document.addEventListener('click', (e) => {
           try {
             const target = e.target;
             if (!target || typeof target.closest !== 'function') return;
+
+            if (target.closest('#btn-join-game-submit')) {
+              submitJoinCode();
+              return;
+            }
 
             const tabBtn = target.closest('.nav-tab');
             if (tabBtn && tabBtn.dataset.tab) {
@@ -1779,6 +1829,10 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
             }
 
             if (target.closest('#btn-new-game')) {
+              if (ui.participantMode) {
+                showToast('Admin access required to start a new game.', 'error');
+                return;
+              }
               const modal = document.getElementById('modal-new-game-confirm');
               if (modal) modal.classList.remove('hidden');
               else startNewGame();
@@ -2034,7 +2088,6 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
           }
         });
 
-        // Delegated change handler on document
         document.addEventListener('change', (e) => {
           try {
             const el = e.target;
@@ -2115,7 +2168,6 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
           }
         });
 
-        // Delegated input & Enter key handling
         document.addEventListener('input', (e) => {
           if (e.target && e.target.id === 'admin-search-input') {
             renderAdmin();
@@ -2130,6 +2182,9 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
           } else if (['admin-add-name', 'admin-add-hcp', 'admin-add-phone'].includes(e.target.id)) {
             e.preventDefault();
             addAdminPlayer();
+          } else if (e.target.id === 'join-round-code-input') {
+            e.preventDefault();
+            submitJoinCode();
           }
         });
       }
@@ -2145,6 +2200,16 @@ if (sbBtn) sbBtn.href = `bets.html?round=${encodeURIComponent(state.roundCode)}`
           const params = new URLSearchParams(window.location.search);
           const urlRound = (params.get('round') || '').trim();
           const urlTeam = (params.get('team') || '').trim();
+          const urlJoin = params.get('join');
+
+          if (urlJoin === '1' && !urlRound && !urlTeam) {
+            ui.participantMode = true;
+            ui.isPreviewingTeam = false;
+            ui.participantTeamId = null;
+            ui.activeTab = 'scorecards';
+            const joinModal = document.getElementById('modal-join-game');
+            if (joinModal) joinModal.classList.remove('hidden');
+          }
 
           if (urlRound) {
             state.roundCode = urlRound;
