@@ -613,12 +613,16 @@
 
     function syncUrl() {
       const url = new URL(window.location.href);
+      const keepJoin = url.searchParams.get('join');
+      const keepTeam = url.searchParams.get('team');
       url.search = '';
       if (mode === 'round') {
         url.searchParams.set('round', roundCode);
       } else {
         url.searchParams.set('solo', soloId);
       }
+      if (keepJoin === '1') url.searchParams.set('join', '1');
+      if (keepTeam) url.searchParams.set('team', keepTeam);
       window.history.replaceState({}, '', url.toString());
     }
 
