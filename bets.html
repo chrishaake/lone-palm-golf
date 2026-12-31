@@ -875,8 +875,17 @@
 
       document.getElementById('session-bar-round').classList.toggle('hidden', !isRound);
       document.getElementById('session-bar-solo').classList.toggle('hidden', isRound);
-      document.getElementById('back-to-game-link').classList.toggle('hidden', !isRound);
-      document.getElementById('back-to-game-link').href = `index.html?round=${encodeURIComponent(roundCode)}`;
+      const backLink = document.getElementById('back-to-game-link');
+      const incomingParams = new URLSearchParams(window.location.search);
+      const isParticipantReturn = incomingParams.get('join') === '1';
+      const returnTeam = (incomingParams.get('team') || '').trim();
+      backLink.classList.toggle('hidden', !isRound);
+      const returnParams = new URLSearchParams({ round: roundCode });
+      if (isParticipantReturn) {
+        returnParams.set('join', '1');
+        if (returnTeam) returnParams.set('team', returnTeam);
+      }
+      backLink.href = `index.html?${returnParams.toString()}`;
       document.getElementById('input-round-code').value = roundCode;
       document.getElementById('solo-session-label').textContent = soloId;
       document.getElementById('settle-session-label').textContent = isRound ? `Round ${roundCode}` : soloId;
