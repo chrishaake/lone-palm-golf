@@ -78,19 +78,19 @@
     <nav class="bg-emerald-950/60 border-t border-white/10">
       <div class="max-w-6xl mx-auto px-2 sm:px-6 flex overflow-x-auto no-scrollbar gap-1 py-1.5">
         <button type="button" data-tab="roster" class="nav-tab admin-only-control whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          1. Roster
+1. Roster
         </button>
         <button type="button" data-tab="teams" class="nav-tab admin-only-control whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          2. Teams
+2. Teams
         </button>
         <button type="button" data-tab="scorecards" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          3. Scorecards
+3. Scorecards
         </button>
         <button type="button" data-tab="payouts" class="nav-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          4. Live &amp; Payouts
+4. Live &amp; Payouts
         </button>
         <button type="button" data-tab="admin" class="nav-tab admin-only-control whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          5. Admin
+5. Admin
         </button>
       </div>
     </nav>
@@ -565,6 +565,37 @@
         } catch (err) {}
       }
 
+      function syncParticipantUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (state.roundCode) params.set('round', state.roundCode);
+          if (ui.participantMode) {
+            params.set('join', '1');
+            if (ui.participantTeamId) params.set('team', ui.participantTeamId);
+            else params.delete('team');
+          } else {
+            params.delete('join');
+            params.delete('team');
+          }
+          const qs = params.toString();
+          const newUrl = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+          window.history.replaceState({}, '', newUrl);
+        } catch (err) {}
+      }
+
+      function enforceParticipantGuard() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('join') === '1') {
+          ui.participantMode = true;
+          if (params.get('team') && !ui.participantTeamId) {
+            ui.participantTeamId = params.get('team').trim();
+          }
+        }
+        if (ui.participantMode && (ui.activeTab === 'roster' || ui.activeTab === 'teams' || ui.activeTab === 'admin')) {
+          ui.activeTab = 'scorecards';
+        }
+      }
+
       function saveLocal() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -645,6 +676,8 @@
             teams: Array.isArray(remoteData.teams) ? remoteData.teams : [],
             scores: (remoteData.scores && typeof remoteData.scores === 'object') ? remoteData.scores : {}
           });
+
+          enforceParticipantGuard();
 
           if (ui.participantMode && ui.participantTeamId) {
             const matched = getTeamById(ui.participantTeamId);
@@ -1016,7 +1049,7 @@
       // ============================================================
       function getTeamLink(teamId) {
         const base = window.location.href.split('?')[0].split('#')[0];
-        return `${base}?round=${encodeURIComponent(state.roundCode)}&team=${encodeURIComponent(teamId)}`;
+        return `${base}?round=${encodeURIComponent(state.roundCode)}&team=${encodeURIComponent(teamId)}&join=1`;
       }
 
       function buildSmsHref(phones, body) {
@@ -1158,12 +1191,20 @@
       // ============================================================
       function renderAll() {
         try {
+          enforceParticipantGuard();
           const rc = document.getElementById('header-round-code');
           const pc = document.getElementById('header-player-count');
           if (rc) rc.textContent = state.roundCode;
           if (pc) pc.textContent = state.players.length;
           const sbBtn = document.getElementById('btn-side-bets');
-          if (sbBtn) {   const nextParams = new URLSearchParams({ round: state.roundCode });   if (ui.participantMode) {     nextParams.set('join', '1');     if (ui.participantTeamId) nextParams.set('team', ui.participantTeamId);   }   sbBtn.href = `bets.html?${nextParams.toString()}`; }
+          if (sbBtn) {
+            const nextParams = new URLSearchParams({ round: state.roundCode });
+            if (ui.participantMode) {
+              nextParams.set('join', '1');
+              if (ui.participantTeamId) nextParams.set('team', ui.participantTeamId);
+            }
+            sbBtn.href = `bets.html?${nextParams.toString()}`;
+          }
           renderTabs();
           renderRoster();
           renderTeams();
@@ -1176,6 +1217,7 @@
       }
 
       function renderTabs() {
+        enforceParticipantGuard();
         document.body.classList.toggle('participant-mode', ui.participantMode);
         const badge = document.getElementById('participant-badge');
         const unlockBtn = document.getElementById('btn-admin-unlock');
@@ -1792,6 +1834,7 @@
         ui.activeTeamId = null;
         ui.activeTab = 'scorecards';
         ui.awaitingCloudRound = true;
+        syncParticipantUrl();
 
         const modal = document.getElementById('modal-join-game');
         if (modal) modal.classList.add('hidden');
@@ -1849,6 +1892,7 @@
               ui.isPreviewingTeam = false;
               ui.participantTeamId = null;
               ui.activeTab = 'teams';
+              syncParticipantUrl();
               renderAll();
               showToast('Returned to Admin Mode', 'info');
               return;
@@ -2000,6 +2044,7 @@
               ui.participantTeamId = prevBtn.dataset.id;
               ui.activeTeamId = prevBtn.dataset.id;
               ui.activeTab = 'scorecards';
+              syncParticipantUrl();
               renderAll();
               showToast('Previewing Participant Team View', 'info');
               return;
@@ -2203,15 +2248,15 @@
           const urlJoin = params.get('join');
 
           if (urlJoin === '1') {
-  ui.participantMode = true;
-  ui.isPreviewingTeam = false;
-  ui.participantTeamId = urlTeam || null;
-  ui.activeTab = 'scorecards';
-  if (!urlRound && !urlTeam) {
-    const joinModal = document.getElementById('modal-join-game');
-    if (joinModal) joinModal.classList.remove('hidden');
-  }
-}
+            ui.participantMode = true;
+            ui.isPreviewingTeam = false;
+            ui.participantTeamId = urlTeam || null;
+            ui.activeTab = 'scorecards';
+            if (!urlRound && !urlTeam) {
+              const joinModal = document.getElementById('modal-join-game');
+              if (joinModal) joinModal.classList.remove('hidden');
+            }
+          }
 
           if (urlRound) {
             state.roundCode = urlRound;
