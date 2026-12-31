@@ -1163,7 +1163,7 @@
           if (rc) rc.textContent = state.roundCode;
           if (pc) pc.textContent = state.players.length;
           const sbBtn = document.getElementById('btn-side-bets');
-          if (sbBtn) {   const params = new URLSearchParams({ round: state.roundCode });   if (ui.participantMode) {     params.set('join', '1');     if (ui.participantTeamId) params.set('team', ui.participantTeamId);   }   sbBtn.href = `bets.html?${params.toString()}`; } `bets.html?round=${encodeURIComponent(state.roundCode)}`;
+          if (sbBtn) {   const nextParams = new URLSearchParams({ round: state.roundCode });   if (ui.participantMode) {     nextParams.set('join', '1');     if (ui.participantTeamId) nextParams.set('team', ui.participantTeamId);   }   sbBtn.href = `bets.html?${nextParams.toString()}`; }
           renderTabs();
           renderRoster();
           renderTeams();
