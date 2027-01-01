@@ -496,7 +496,7 @@
       <div class="px-5 py-4 border-b border-amber-200 bg-amber-50 flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-amber-950">🍺 Who Owes a Pitcher?</h3>
-          <p id="pitcher-modal-subtitle" class="text-xs text-amber-800 mt-0.5">Select the player who didn't pass the red tees.</p>
+          <p id="pitcher-modal-subtitle" class="text-xs text-amber-800 mt-0.5">Select the player who didn't make it past the red tees.</p>
         </div>
         <button type="button" data-close-modal="modal-pitcher-select" class="text-amber-700 hover:text-amber-950 font-black text-xl px-2 cursor-pointer">&times;</button>
       </div>
@@ -572,6 +572,7 @@
       let state = {
         roundCode: 'LP01',
         roundLocked: false,
+        manualUnlock: false,
         masterPool: [],
         players: [],
         teams: [],
@@ -664,10 +665,15 @@
       }
 
       function isRoundActivelyLocked() {
+        if (state.manualUnlock) return false;
         return !!(state.roundLocked || state.teams.length > 0 || hasAnyScoresEntered());
       }
 
       function updateLockFlag() {
+        if (state.manualUnlock) {
+          state.roundLocked = false;
+          return;
+        }
         if (state.teams.length > 0 || hasAnyScoresEntered()) {
           state.roundLocked = true;
         }
@@ -714,6 +720,7 @@
           state = Object.assign({
             roundCode: 'LP01',
             roundLocked: false,
+            manualUnlock: false,
             masterPool: [],
             players: [],
             teams: [],
@@ -726,6 +733,7 @@
             birdieBoxShown: {}
           }, parsed, {
             roundLocked: !!parsed.roundLocked,
+            manualUnlock: !!parsed.manualUnlock,
             masterPool: Array.isArray(parsed.masterPool) ? parsed.masterPool : [],
             players: Array.isArray(parsed.players) ? parsed.players : [],
             teams: Array.isArray(parsed.teams) ? parsed.teams : [],
@@ -763,9 +771,17 @@
           const newlyAddedPitcher = incomingPitchers.find(pt => pt && pt.id && !ui.seenPitcherIds.has(pt.id));
           incomingPitchers.forEach(pt => { if (pt && pt.id) ui.seenPitcherIds.add(pt.id); });
 
+          const manualUnlock = typeof remoteData.manualUnlock === 'boolean'
+            ? remoteData.manualUnlock
+            : !!state.manualUnlock;
+          const roundLocked = manualUnlock
+            ? false
+            : !!(remoteData.roundLocked || state.roundLocked);
+
           state = Object.assign({
             roundCode: incomingRoundCode,
             roundLocked: false,
+            manualUnlock: false,
             masterPool: [],
             players: [],
             teams: [],
@@ -778,7 +794,8 @@
             birdieBoxShown: {}
           }, remoteData, {
             roundCode: incomingRoundCode,
-            roundLocked: !!(remoteData.roundLocked || state.roundLocked),
+            roundLocked,
+            manualUnlock,
             masterPool: mergedPool,
             players: Array.isArray(remoteData.players) ? remoteData.players : state.players,
             teams: Array.isArray(remoteData.teams) ? remoteData.teams : state.teams,
@@ -1142,6 +1159,7 @@
         state.teams = teams;
         refreshAllTeamNames();
         state.blindDrawRevealed = false;
+        state.manualUnlock = false;
         state.roundLocked = true;
         if (!getTeamById(ui.activeTeamId)) {
           ui.activeTeamId = state.teams[0] ? state.teams[0].id : null;
@@ -2050,6 +2068,7 @@
         } else {
           arr[holeIdx] = Math.max(1, Math.min(20, Math.round(Number(val))));
         }
+        state.manualUnlock = false;
         state.roundLocked = true;
         saveLocal();
         renderScorecards();
@@ -2067,6 +2086,7 @@
         }
         state.roundCode = 'LP' + Math.floor(10 + Math.random() * 90);
         state.roundLocked = false;
+        state.manualUnlock = false;
         state.players = [];
         state.teams = [];
         state.scores = {};
@@ -2134,9 +2154,10 @@
 
             if (target.closest('#btn-unlock-round')) {
               state.roundLocked = false;
+              state.manualUnlock = true;
               saveLocal();
               updateNewGameButtonVisibility();
-              showToast('Round unlocked for New Game.', 'info');
+              showToast('Round unlocked — you can now start a New Game.', 'info');
               return;
             }
 
@@ -2186,7 +2207,7 @@
                 return;
               }
               if (isRoundActivelyLocked()) {
-                showToast('This round is actively in play and locked against New Game. Use Unlock Round first if needed.', 'error');
+                showToast('This round is actively in play and locked against New Game. Tap Unlock Round first.', 'error');
                 return;
               }
               const modal = document.getElementById('modal-new-game-confirm');
