@@ -27,6 +27,11 @@
     .hover-bg-golf-green:hover { background-color: var(--golf-green-dark); }
     .text-golf-green { color: var(--golf-green); }
     .border-golf-green { border-color: var(--golf-green); }
+    .nav-tab.active-tab {
+      background-color: #ffffff !important;
+      color: #14532d !important;
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.12);
+    }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type=number]::-webkit-inner-spin-button,
@@ -277,7 +282,7 @@
                 <th class="py-3 px-3 text-center">Front 9</th>
                 <th class="py-3 px-3 text-center">Back 9</th>
                 <th class="py-3 px-3 text-center">Total 18</th>
-                <th class="py-3 px-3 text-right">Team Payout</th>
+                <th class="py-3 px-4 text-right">Team Payout</th>
               </tr>
             </thead>
             <tbody id="leaderboard-tbody" class="divide-y divide-slate-100"></tbody>
@@ -1446,9 +1451,7 @@
 
         document.querySelectorAll('.nav-tab').forEach(btn => {
           const isActive = btn.dataset.tab === ui.activeTab;
-          btn.classList.toggle('bg-white', isActive);
-          btn.classList.toggle('text-golf-green', isActive);
-          btn.classList.toggle('shadow-sm', isActive);
+          btn.classList.toggle('active-tab', isActive);
           btn.classList.toggle('text-emerald-100', !isActive);
         });
 
