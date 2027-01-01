@@ -55,6 +55,7 @@
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Weekend Golf Game Manager</h1>
             <span id="participant-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">Team View</span>
+            <span id="round-locked-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-800 border border-emerald-400/50 text-emerald-100 text-[10px] font-extrabold uppercase tracking-wider">🔒 In Play</span>
           </div>
           <p class="text-[11px] text-emerald-100/90 font-medium truncate">
             Lone Palm Golf Club &bull; Round <span id="header-round-code" class="font-bold text-white">LP01</span> &bull; <span id="header-player-count">0</span> Players
@@ -68,6 +69,9 @@
         </a>
         <button id="btn-new-game" type="button" class="admin-only-control px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
           New Game
+        </button>
+        <button id="btn-unlock-round" type="button" class="hidden admin-only-control px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-emerald-100 border border-white/15 text-xs font-bold shadow-sm transition cursor-pointer">
+          Unlock Round
         </button>
         <button id="btn-admin-unlock" type="button" class="hidden px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
           Admin Unlock
@@ -562,6 +566,7 @@
       // ============================================================
       let state = {
         roundCode: 'LP01',
+        roundLocked: false,
         masterPool: [],
         players: [],
         teams: [],
@@ -653,7 +658,35 @@
         }
       }
 
+      function isRoundActivelyLocked() {
+        return !!(state.roundLocked || state.teams.length > 0 || hasAnyScoresEntered());
+      }
+
+      function updateLockFlag() {
+        if (state.teams.length > 0 || hasAnyScoresEntered()) {
+          state.roundLocked = true;
+        }
+      }
+
+      function mergeScoresPerPlayer(localScores, remoteScores) {
+        const merged = Object.assign({}, localScores || {});
+        if (!remoteScores || typeof remoteScores !== 'object') return merged;
+        Object.keys(remoteScores).forEach(pid => {
+          const rArr = Array.isArray(remoteScores[pid]) ? remoteScores[pid] : null;
+          if (!rArr) return;
+          const lArr = Array.isArray(merged[pid]) ? merged[pid] : Array(18).fill(null);
+          merged[pid] = Array.from({ length: 18 }, (_, i) => {
+            const rv = rArr[i];
+            const lv = lArr[i];
+            if (rv !== null && rv !== undefined && rv !== '') return rv;
+            return (lv !== null && lv !== undefined && lv !== '') ? lv : null;
+          });
+        });
+        return merged;
+      }
+
       function saveLocal() {
+        updateLockFlag();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {}
@@ -675,6 +708,7 @@
           if (!parsed || typeof parsed !== 'object') return false;
           state = Object.assign({
             roundCode: 'LP01',
+            roundLocked: false,
             masterPool: [],
             players: [],
             teams: [],
@@ -686,6 +720,7 @@
             smsSent: {},
             birdieBoxShown: {}
           }, parsed, {
+            roundLocked: !!parsed.roundLocked,
             masterPool: Array.isArray(parsed.masterPool) ? parsed.masterPool : [],
             players: Array.isArray(parsed.players) ? parsed.players : [],
             teams: Array.isArray(parsed.teams) ? parsed.teams : [],
@@ -718,12 +753,14 @@
             ? remoteData.masterPool
             : (Array.isArray(state.masterPool) ? state.masterPool : []);
           const incomingPitchers = Array.isArray(remoteData.pitchers) ? remoteData.pitchers : [];
+          const mergedScores = mergeScoresPerPlayer(state.scores, remoteData.scores);
 
           const newlyAddedPitcher = incomingPitchers.find(pt => pt && pt.id && !ui.seenPitcherIds.has(pt.id));
           incomingPitchers.forEach(pt => { if (pt && pt.id) ui.seenPitcherIds.add(pt.id); });
 
           state = Object.assign({
             roundCode: incomingRoundCode,
+            roundLocked: false,
             masterPool: [],
             players: [],
             teams: [],
@@ -736,10 +773,11 @@
             birdieBoxShown: {}
           }, remoteData, {
             roundCode: incomingRoundCode,
+            roundLocked: !!(remoteData.roundLocked || state.roundLocked),
             masterPool: mergedPool,
-            players: Array.isArray(remoteData.players) ? remoteData.players : [],
-            teams: Array.isArray(remoteData.teams) ? remoteData.teams : [],
-            scores: (remoteData.scores && typeof remoteData.scores === 'object') ? remoteData.scores : {},
+            players: Array.isArray(remoteData.players) ? remoteData.players : state.players,
+            teams: Array.isArray(remoteData.teams) ? remoteData.teams : state.teams,
+            scores: mergedScores,
             pitchers: incomingPitchers
           });
 
@@ -1099,6 +1137,7 @@
         state.teams = teams;
         refreshAllTeamNames();
         state.blindDrawRevealed = false;
+        state.roundLocked = true;
         if (!getTeamById(ui.activeTeamId)) {
           ui.activeTeamId = state.teams[0] ? state.teams[0].id : null;
         }
@@ -1360,6 +1399,11 @@
       // ============================================================
       function updateNewGameButtonVisibility() {
         const ngBtn = document.getElementById('btn-new-game');
+        const unlockBtn = document.getElementById('btn-unlock-round');
+        const lockBadge = document.getElementById('round-locked-badge');
+        const locked = isRoundActivelyLocked();
+        if (lockBadge) lockBadge.classList.toggle('hidden', !locked);
+        if (unlockBtn) unlockBtn.classList.toggle('hidden', !locked || ui.participantMode);
         if (!ngBtn) return;
         const hide = shouldHideNewGameButton();
         ngBtn.classList.toggle('hidden', hide);
@@ -2003,6 +2047,7 @@
         } else {
           arr[holeIdx] = Math.max(1, Math.min(20, Math.round(Number(val))));
         }
+        state.roundLocked = true;
         saveLocal();
         renderScorecards();
         renderPayouts();
@@ -2018,6 +2063,7 @@
           return;
         }
         state.roundCode = 'LP' + Math.floor(10 + Math.random() * 90);
+        state.roundLocked = false;
         state.players = [];
         state.teams = [];
         state.scores = {};
@@ -2083,6 +2129,14 @@
               return;
             }
 
+            if (target.closest('#btn-unlock-round')) {
+              state.roundLocked = false;
+              saveLocal();
+              updateNewGameButtonVisibility();
+              showToast('Round unlocked for New Game.', 'info');
+              return;
+            }
+
             if (target.closest('#btn-open-pitcher-modal')) {
               openPitcherModal();
               return;
@@ -2126,6 +2180,10 @@
             if (target.closest('#btn-new-game')) {
               if (ui.participantMode) {
                 showToast('Admin access required to start a new game.', 'error');
+                return;
+              }
+              if (isRoundActivelyLocked()) {
+                showToast('This round is actively in play and locked against New Game. Use Unlock Round first if needed.', 'error');
                 return;
               }
               const modal = document.getElementById('modal-new-game-confirm');
@@ -2497,6 +2555,7 @@
           populateCourseReference();
           loadLocal();
           refreshAllTeamNames();
+          updateLockFlag();
 
           const params = new URLSearchParams(window.location.search);
           const urlRound = (params.get('round') || '').trim();
