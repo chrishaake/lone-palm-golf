@@ -2247,7 +2247,11 @@
         showToast(`Joining Round ${code}...`, 'info');
       }
 
+      let eventsBound = false;
       function bindEvents() {
+        if (eventsBound) return;
+        eventsBound = true;
+
         document.addEventListener('click', (e) => {
           try {
             const target = e.target;
@@ -2699,6 +2703,7 @@
       // 11. RESILIENT INITIALIZATION
       // ============================================================
       function init() {
+        bindEvents();
         try {
           populateCourseReference();
           loadLocal();
@@ -2741,7 +2746,6 @@
           }
 
           renderAll();
-          bindEvents();
 
           if (typeof window.setCloudRoundId === 'function') {
             window.setCloudRoundId(state.roundCode);
@@ -2749,7 +2753,6 @@
         } catch (err) {
           console.error('Init guard caught error:', err);
           try {
-            bindEvents();
             renderAll();
           } catch (e) {}
         }
