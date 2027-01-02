@@ -2,20 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Lone Palm Side Bets — Match Play &amp; Best Ball</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Side Bets &amp; Presses — Lone Palm Golf Club</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    /* Lone Palm Golf Club theme tokens (exact match to index.html) */
     :root {
       --golf-green: #14532d;
       --golf-green-dark: #0f3d21;
-      --golf-green-light: #166534;
-      --golf-gold: #d97706;
-      --golf-gold-light: #fef3c7;
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -27,1586 +23,753 @@
     .bg-golf-green { background-color: var(--golf-green); }
     .hover-bg-golf-green:hover { background-color: var(--golf-green-dark); }
     .text-golf-green { color: var(--golf-green); }
-    .border-golf-green { border-color: var(--golf-green); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
     input[type=number] { -moz-appearance: textfield; }
-    .modal-backdrop {
-      background-color: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(3px);
-    }
-    .stroke-dot-get {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      background-color: #14532d;
-      margin: 0 1px;
-    }
-    .stroke-dot-give {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 9999px;
-      background-color: #e11d48;
-      margin: 0 1px;
-    }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-    .pulse-dot {
-      animation: pulseDot 1.8s infinite ease-in-out;
-    }
+    .participant-mode .admin-only-control { display: none !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-14">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Header -->
+  <!-- Header -->
   <header class="bg-golf-green text-white shadow-md sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <a id="back-to-game-link" href="index.html?round=LP01"
-           class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold transition">
-          ← Back to Game
-        </a>
         <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-lg shrink-0 shadow-sm">
-          ⛳
+          🎲
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Lone Palm Side Bets</h1>
-          <div class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-100/95">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="sync-text" class="truncate">Connecting...</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Side Bets &amp; Presses</h1>
+            <span id="participant-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">Team View</span>
+            <span id="round-finalized-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">✓ Finalized</span>
+            <span id="round-locked-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-800 border border-emerald-400/50 text-emerald-100 text-[10px] font-extrabold uppercase tracking-wider">🔒 In Play</span>
           </div>
+          <p class="text-[11px] text-emerald-100/90 font-medium truncate">
+            Lone Palm Golf Club &bull; Round <span id="header-round-code" class="font-bold text-white">LP01</span> &bull; <span id="header-bet-count">0</span> Side Bets
+          </p>
         </div>
       </div>
 
-      <!-- Mode Switcher Pill -->
-      <div class="inline-flex rounded-xl bg-emerald-950/75 p-1 border border-white/15 shrink-0">
-        <button id="mode-btn-round" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-emerald-100 hover:bg-white/10">
-          Daily Round
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <a id="btn-back-scorecard" href="index.html" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-extrabold shadow-sm transition">
+          ← Scorecard
+        </a>
+        <button id="btn-finalize-bets" type="button" class="admin-only-control px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
+          ✓ Finalize Round
         </button>
-        <button id="mode-btn-solo" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950 shadow-sm">
-          Standalone
+        <button id="btn-reopen-bets" type="button" class="hidden admin-only-control px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold shadow-sm transition cursor-pointer">
+          Reopen Round
         </button>
       </div>
     </div>
-
-    <!-- Session Controls Bar -->
-    <div class="bg-emerald-950/50 border-t border-white/10">
-      <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div id="session-bar-round" class="hidden flex items-center gap-2 w-full sm:w-auto">
-          <span class="text-emerald-200 font-bold whitespace-nowrap">Round Code:</span>
-          <input id="input-round-code" type="text" maxlength="10" placeholder="LP01"
-                 class="w-24 uppercase text-center font-black px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/25 text-white placeholder-emerald-200/50 focus:outline-none focus:ring-2 focus:ring-amber-400" />
-          <button id="btn-load-round" type="button"
-                  class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black transition cursor-pointer">
-            Load
-          </button>
-        </div>
-        <div id="session-bar-solo" class="flex items-center justify-between gap-2 w-full sm:w-auto">
-          <div class="flex items-center gap-2">
-            <span class="text-emerald-200 font-bold">Session ID:</span>
-            <span id="solo-session-label" class="px-2 py-1 rounded-lg bg-white/15 font-black tracking-wide text-amber-300">SOLO-0000</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-new-solo" type="button"
-                    class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold transition cursor-pointer">
-              New Solo
-            </button>
-          </div>
-        </div>
-        <div class="text-[11px] font-semibold text-emerald-100/80 hidden sm:block">
-          Shared Player Access &bull; Max $25/hole
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Navigation Tabs -->
-    <nav class="bg-emerald-950/70 border-t border-white/10">
-      <div class="max-w-5xl mx-auto px-2 sm:px-6 flex gap-1 py-1.5 overflow-x-auto no-scrollbar">
-        <button type="button" data-tab="matches"
-                class="nav-tab flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-golf-green shadow-sm cursor-pointer">
-          Matches (<span id="nav-matches-count">0</span>)
-        </button>
-        <button type="button" data-tab="new"
-                class="nav-tab flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          + New Match
-        </button>
-        <button type="button" data-tab="players" id="nav-tab-players"
-                class="nav-tab flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          Players (<span id="nav-players-count">0</span>)
-        </button>
-        <button type="button" data-tab="settle"
-                class="nav-tab flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-emerald-100 hover:bg-white/10 cursor-pointer">
-          Settle Up
-        </button>
-      </div>
-    </nav>
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
-    <!-- Empty Round Prompt Banner (Daily Round Mode) -->
-    <div id="empty-round-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="text-xs font-extrabold text-amber-900 uppercase tracking-wider">No Players in Round <span id="empty-round-code">LP01</span></div>
-        <p class="text-xs text-amber-800 mt-0.5">Add players in the main Lone Palm app first, or switch to Standalone Mode to enter your own golfers right here.</p>
+    <!-- Round Lock / Status Banner -->
+    <div id="round-status-banner" class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-bold text-slate-700">
+        <span>Round Code:</span>
+        <span id="banner-round-code" class="px-2 py-0.5 rounded-lg bg-emerald-50 text-golf-green font-black">LP01</span>
+        <span id="banner-lock-text" class="text-slate-500 font-semibold">Active round — bets and presses can be added or updated.</span>
       </div>
-      <button id="btn-switch-to-solo-from-banner" type="button"
-              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow-sm transition cursor-pointer">
-        Use Standalone Mode
-      </button>
+      <div id="admin-finalized-note" class="hidden admin-only-control text-amber-800 font-extrabold">
+        Admin: Reopen Round to modify settled bets.
+      </div>
     </div>
 
-    <!-- TAB 1: ACTIVE MATCHES -->
-    <section id="tab-matches" class="tab-panel space-y-4">
-      <div id="matches-empty-state" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-golf-green flex items-center justify-center text-2xl mx-auto mb-3">⛳</div>
-        <h2 class="text-base font-extrabold text-slate-900">No Active Side Bets Yet</h2>
-        <p class="text-xs text-slate-500 mt-1 mb-4">Create a 1v1 Net Match Play or 2-Man Best Ball match. Every player sees the same live board.</p>
-        <button id="btn-empty-new-match" type="button"
-                class="px-5 py-2.5 rounded-xl bg-golf-green hover-bg-golf-green text-white text-sm font-extrabold shadow-sm transition cursor-pointer">
-          + New Match
-        </button>
+    <!-- Create Side Bet Card -->
+    <section id="create-bet-card" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+      <div>
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Create Side Bet</h2>
+        <p class="text-xs text-slate-500">Scoped strictly to Round <span id="form-round-code" class="font-bold text-slate-700">LP01</span>. Only an admin can finalize or reopen the round.</p>
       </div>
 
-      <div id="matches-list" class="space-y-4"></div>
-    </section>
-
-    <!-- TAB 2: + NEW MATCH -->
-    <section id="tab-new" class="tab-panel hidden">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Create New Side Bet</h2>
-            <p id="new-match-subtitle" class="text-xs text-slate-500 mt-0.5">Live scores feed automatically from the active session.</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-golf-green text-[11px] font-black">Max $25 / hole</span>
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <div class="sm:col-span-4">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Bet Label / Matchup</label>
+          <input id="bet-title-input" type="text" placeholder="e.g. Front 9 Nassau or Closest Pin #4"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
-
-        <!-- Format Selector -->
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Match Format</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" data-format="1v1"
-                    class="format-btn p-3.5 rounded-2xl border-2 text-left transition border-golf-green bg-emerald-50 cursor-pointer">
-              <div class="text-sm font-extrabold text-golf-green">1v1 Net Match Play</div>
-              <div class="text-[11px] text-slate-600 mt-0.5">Hole-by-hole net scores</div>
-            </button>
-            <button type="button" data-format="2v2"
-                    class="format-btn p-3.5 rounded-2xl border-2 text-left transition border-slate-200 bg-white hover:border-slate-300 cursor-pointer">
-              <div class="text-sm font-extrabold text-slate-800">2-Man Best Ball</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">Lowest net ball per team</div>
-            </button>
-          </div>
+        <div class="sm:col-span-3">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Side A (Player / Team)</label>
+          <select id="bet-side-a" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
         </div>
-
-        <!-- Side A & Side B Pickers -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
-            <div id="side-a-heading" class="text-xs font-extrabold uppercase tracking-wider text-golf-green">Side A</div>
-            <div>
-              <label for="sel-a1" class="block text-[11px] font-bold text-slate-600 mb-1">Player A1</label>
-              <select id="sel-a1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700"></select>
-            </div>
-            <div id="wrap-a2" class="hidden">
-              <label for="sel-a2" class="block text-[11px] font-bold text-slate-600 mb-1">Player A2</label>
-              <select id="sel-a2" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-700"></select>
-            </div>
-          </div>
-
-          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5">
-            <div id="side-b-heading" class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Side B</div>
-            <div>
-              <label for="sel-b1" class="block text-[11px] font-bold text-slate-600 mb-1">Player B1</label>
-              <select id="sel-b1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
-            </div>
-            <div id="wrap-b2" class="hidden">
-              <label for="sel-b2" class="block text-[11px] font-bold text-slate-600 mb-1">Player B2</label>
-              <select id="sel-b2" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
-            </div>
-          </div>
+        <div class="sm:col-span-3">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Side B (Player / Team)</label>
+          <select id="bet-side-b" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
         </div>
-
-        <!-- Configurable $/Hole Wager (Preset Chips + Input, capped at $25) -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="bet-amount-input" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Wager Per Hole</label>
-            <span class="text-xs font-black text-golf-green">$<span id="bet-amount-preview">5</span> / hole</span>
-          </div>
-          <div class="grid grid-cols-6 gap-1.5 sm:gap-2">
-            <button type="button" data-amt="1" class="amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-slate-200 bg-white text-slate-700 cursor-pointer">$1</button>
-            <button type="button" data-amt="2" class="amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-slate-200 bg-white text-slate-700 cursor-pointer">$2</button>
-            <button type="button" data-amt="5" class="amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-golf-green bg-golf-green text-white cursor-pointer">$5</button>
-            <button type="button" data-amt="10" class="amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-slate-200 bg-white text-slate-700 cursor-pointer">$10</button>
-            <button type="button" data-amt="15" class="amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-slate-200 bg-white text-slate-700 cursor-pointer">$15</button>
-            <button type="button" data-amt="25" class="amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-slate-200 bg-white text-slate-700 cursor-pointer">$25</button>
-          </div>
-          <div class="flex items-center gap-3 pt-1">
-            <input id="bet-amount-slider" type="range" min="1" max="25" step="1" value="5" class="flex-1 accent-emerald-800" />
-            <div class="relative w-24">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-black text-sm">$</span>
-              <input id="bet-amount-input" type="number" min="1" max="25" value="5"
-                     class="w-full pl-7 pr-3 py-2 rounded-xl border border-slate-300 text-sm font-black text-right focus:outline-none focus:ring-2 focus:ring-emerald-700" />
-            </div>
-          </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Wager ($)</label>
+          <input id="bet-amount-input" type="number" min="1" step="1" placeholder="10"
+            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-black focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
+      </div>
 
-        <!-- Optional Match Label -->
-        <div>
-          <label for="bet-note-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Match Label / Notes (Optional)</label>
-          <input id="bet-note-input" type="text" placeholder="e.g. Saturday Grudge Match, Front/Back/Total"
-                 class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700" />
-        </div>
-
-        <div id="new-match-error" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
-
-        <button id="btn-create-match" type="button"
-                class="w-full py-3.5 rounded-2xl bg-golf-green hover-bg-golf-green text-white text-base font-black shadow-md transition cursor-pointer">
-          Start Side Bet
+      <div class="flex justify-end">
+        <button id="btn-create-bet" type="button" class="px-5 py-2.5 rounded-xl bg-golf-green hover-bg-golf-green text-white text-sm font-extrabold shadow-sm transition cursor-pointer">
+          + Add Side Bet
         </button>
       </div>
     </section>
 
-    <!-- TAB 3: PLAYERS (Standalone Editor / Round Roster Viewer) -->
-    <section id="tab-players" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 id="players-tab-title" class="text-base sm:text-lg font-extrabold text-slate-900">Standalone Players</h2>
-            <p id="players-tab-desc" class="text-xs text-slate-500">Add golfers right here with their Name, Direct Handicap (-2 for +2), Tee, and optional cell phone for SMS links.</p>
-          </div>
+    <!-- Net Side-Bet & Press Settlement Summary -->
+    <section id="settlement-summary-card" class="bg-white rounded-3xl border border-emerald-200 shadow-sm overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-extrabold text-golf-green">Net Side-Bet &amp; Press Settlement</h2>
+          <p class="text-[11px] text-slate-600 font-medium">Totals decided bets &amp; accepted presses for Round <span id="settlement-round-code" class="font-bold text-slate-900">LP01</span>.</p>
         </div>
-
-        <!-- Add Player Form (Shown in Standalone Mode) -->
-        <div id="solo-add-player-form" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Add Golfer</div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input id="solo-p-name" type="text" placeholder="Player Name"
-                   class="sm:col-span-4 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700" />
-            <input id="solo-p-hcp" type="number" step="1" min="-10" max="54" placeholder="HCP (-2 = +2)"
-                   class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700" />
-            <select id="solo-p-tee"
-                    class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700"></select>
-            <input id="solo-p-phone" type="tel" placeholder="Phone (optional)"
-                   class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700" />
-            <button id="btn-solo-add-player" type="button"
-                    class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-golf-green hover-bg-golf-green text-white text-sm font-extrabold shadow-sm transition cursor-pointer">
-              + Add
-            </button>
-          </div>
-        </div>
-
-        <div id="players-list-container" class="divide-y divide-slate-100 rounded-2xl border border-slate-200 overflow-hidden bg-white"></div>
+        <span id="settlement-decided-pill" class="px-2.5 py-0.5 rounded-full bg-white border border-emerald-300 text-golf-green text-[11px] font-black">0 decided</span>
+      </div>
+      <div id="settlement-summary-body" class="p-4 space-y-2">
+        <div class="text-xs font-medium text-slate-400 text-center py-2">Mark a winner on any bet or accepted press to calculate net settlement.</div>
       </div>
     </section>
 
-    <!-- TAB 4: SETTLE UP -->
-    <section id="tab-settle" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="bg-golf-green text-white px-5 py-4 flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold">Settle Up — Who Owes Whom</h2>
-            <p class="text-xs text-emerald-100/90 mt-0.5">Nets all active matches &amp; accepted presses for <span id="settle-session-label" class="font-bold text-white">SOLO</span> (2-Man teams split 50/50).</p>
-          </div>
-          <button id="btn-copy-settlement" type="button"
-                  class="shrink-0 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer">
-            Copy
-          </button>
-        </div>
-
-        <div class="p-4 sm:p-5 space-y-5">
-          <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Simplified Payouts (Whole Dollars)</h3>
-            <div id="settlement-lines" class="space-y-2"></div>
-          </div>
-
-          <div class="border-t border-slate-100 pt-4">
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">Net Balance by Player</h3>
-            <div id="settlement-balances" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          </div>
-        </div>
+    <!-- Active Side Bets & Presses -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Round Side Bets &amp; Presses</h2>
+        <span id="bets-status-pill" class="text-xs font-bold text-slate-500">0 active</span>
       </div>
+      <div id="bets-list-container" class="space-y-3"></div>
     </section>
 
   </main>
 
-  <!-- Request Press Modal -->
-  <div id="modal-press" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-3">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 bg-amber-50 flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">Request a Press</h3>
-          <p id="press-modal-subtitle" class="text-xs text-slate-600 mt-0.5">Opponent must accept before it becomes active.</p>
-        </div>
-        <button id="btn-close-press" type="button" class="text-slate-400 hover:text-slate-700 text-2xl leading-none font-black px-1 cursor-pointer">&times;</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1.5">Requesting Side</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-press-side="A" id="press-side-btn-a"
-                    class="press-side-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold truncate border-golf-green bg-emerald-50 text-golf-green cursor-pointer">
-              Side A
-            </button>
-            <button type="button" data-press-side="B" id="press-side-btn-b"
-                    class="press-side-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold truncate border-slate-200 bg-white text-slate-600 cursor-pointer">
-              Side B
-            </button>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="press-start-hole" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">Start Hole</label>
-            <select id="press-start-hole" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold"></select>
-          </div>
-          <div>
-            <label for="press-amount" class="block text-[11px] font-extrabold uppercase text-slate-500 mb-1">$ / Hole (max $25)</label>
-            <input id="press-amount" type="number" min="1" max="25" value="5"
-                   class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-center" />
-          </div>
-        </div>
-        <button id="btn-submit-press" type="button"
-                class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-black shadow-sm transition cursor-pointer">
-          Send Press Request
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
-  <!-- App Logic + Firebase v11.6.1 ESM -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    (function () {
+      'use strict';
 
-    // ============================================================
-    // 1. EXACT LONE PALM COURSE, HANDICAP & FIREBASE CONFIG
-    // ============================================================
-    const PAR = [4, 5, 4, 3, 5, 3, 4, 4, 4, 4, 5, 4, 3, 4, 3, 4, 5, 4];
-    const MENS_SI = [9, 17, 5, 1, 13, 11, 15, 3, 7, 12, 18, 6, 16, 2, 10, 8, 14, 4];
-    const TEES = ['Tee 1', 'Tee 2', 'Tee 3', 'Tee 3.5', 'Tee 4', 'Tee 4.5', 'Tee 5'];
+      const STORAGE_KEY = 'lone_palm_golf_manager_v1';
+      const ROUND_CACHE_PREFIX = 'lone_palm_round_cache_';
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyDFWakZalmRqEVmQdDyj2ssPcSkB9C_gqg",
-      authDomain: "lone-palm-golf.firebaseapp.com",
-      projectId: "lone-palm-golf",
-      storageBucket: "lone-palm-golf.firebasestorage.app",
-      messagingSenderId: "337673708722",
-      appId: "1:337673708722:web:2c37437b88cb1d1f2c95ab",
-      measurementId: "G-1N4RC7LDRJ"
-    };
-
-    const LS_PREFIX = 'lp_sidebets_v2_';
-
-    // Exact Direct Handicap Mode math from index.html
-    function getStrokesOnHole(hcp, holeIdx) {
-      const h = Math.round(Number(hcp) || 0);
-      const si = MENS_SI[holeIdx];
-      if (h === 0) return 0;
-      if (h > 0) {
-        let s = Math.floor(h / 18);
-        if (si <= (h % 18)) s += 1;
-        return s;
+      function getDefaultRound(roundCode) {
+        return {
+          roundCode: roundCode || 'LP01',
+          roundLocked: false,
+          roundFinalized: false,
+          manualUnlock: false,
+          players: [],
+          teams: [],
+          sideBets: []
+        };
       }
-      const absH = Math.abs(h);
-      let giveBack = Math.floor(absH / 18);
-      if ((19 - si) <= (absH % 18)) giveBack += 1;
-      return -giveBack;
-    }
 
-    // ============================================================
-    // 2. STATE & URL ROUTING
-    // ============================================================
-    const params = new URLSearchParams(window.location.search);
-    const urlRound = (params.get('round') || '').trim().toUpperCase();
-    const urlSolo = (params.get('solo') || '').trim().toUpperCase();
-    const urlMode = (params.get('mode') || '').trim().toLowerCase();
-    const urlFocusMatch = (params.get('match') || '').trim();
-
-    function makeSoloId() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = 'SOLO-';
-      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
-    }
-
-    let mode = (urlRound && urlMode !== 'solo') ? 'round' : 'solo';
-    let roundCode = urlRound || 'LP01';
-    let soloId = urlSolo || localStorage.getItem(LS_PREFIX + 'last_solo') || makeSoloId();
-    localStorage.setItem(LS_PREFIX + 'last_solo', soloId);
-
-    // Data state
-    let roundPlayers = [];
-    let roundScores = {};
-    let soloPlayers = [];
-    let soloScores = {};
-    let matches = [];
-
-    // UI state
-    let activeTab = 'matches';
-    let selectedFormat = '1v1';
-    let expandedMatches = new Set(urlFocusMatch ? [urlFocusMatch] : []);
-    let pressTargetMatchId = null;
-    let pressRequestingSide = 'A';
-
-    let db = null;
-    let unsubRound = null;
-    let unsubSideBets = null;
-
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    } catch (err) {
-      console.error('Firebase init error:', err);
-    }
-
-    // ============================================================
-    // 3. HELPERS
-    // ============================================================
-    function currentSessionId() {
-      return mode === 'round' ? roundCode : soloId;
-    }
-
-    function activePlayers() {
-      return mode === 'round' ? roundPlayers : soloPlayers;
-    }
-
-    function getPlayer(id) {
-      return activePlayers().find(p => p.id === id) || { id, name: 'Unknown', hcp: 0, tee: 'Tee 3', phone: '' };
-    }
-
-    function sideLabel(ids) {
-      return ids.map(id => getPlayer(id).name).join(' / ');
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function fmtHcp(hcp) {
-      const n = Math.round(Number(hcp) || 0);
-      return n < 0 ? `+${Math.abs(n)}` : `${n}`;
-    }
-
-    function clampAmount(val) {
-      const n = Math.round(Number(val));
-      if (!Number.isFinite(n) || n < 1) return 1;
-      return Math.min(25, n);
-    }
-
-    function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-container');
-      if (!box) return;
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-rose-700' : type === 'success' ? 'bg-emerald-800' : 'bg-slate-900';
-      el.className = `${bg} text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center pointer-events-auto`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 2700);
-    }
-
-    function copyText(text, label) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(label || 'Copied!', 'success');
-      } catch (err) {
-        showToast('Could not copy', 'error');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function setSyncBadge(status, text) {
-      const dot = document.getElementById('sync-dot');
-      const label = document.getElementById('sync-text');
-      if (status === 'live') dot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
-      else if (status === 'solo') dot.className = 'w-2 h-2 rounded-full bg-amber-300 pulse-dot';
-      else dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-      label.textContent = text;
-    }
-
-    function buildMatchShareUrl(matchId) {
-      const base = window.location.href.split('?')[0].split('#')[0];
-      if (mode === 'round') {
-        return `${base}?round=${encodeURIComponent(roundCode)}&match=${encodeURIComponent(matchId)}`;
-      }
-      return `${base}?solo=${encodeURIComponent(soloId)}&match=${encodeURIComponent(matchId)}`;
-    }
-
-    function buildSmsHref(phones, body) {
-      const clean = phones.map(p => String(p || '').replace(/[^\d+]/g, '')).filter(Boolean).join(',');
-      return `sms:${clean}?&body=${encodeURIComponent(body)}`;
-    }
-
-    // ============================================================
-    // 4. LOCAL STORAGE + FIRESTORE SYNC (sideBets/{sessionId})
-    // ============================================================
-    function saveLocalCache() {
-      try {
-        const key = LS_PREFIX + currentSessionId();
-        localStorage.setItem(key, JSON.stringify({
-          mode,
-          matches,
-          soloPlayers,
-          soloScores
-        }));
-      } catch (err) {}
-    }
-
-    function loadLocalCache(sid) {
-      try {
-        const raw = localStorage.getItem(LS_PREFIX + sid);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (err) {
-        return null;
-      }
-    }
-
-    async function persistSideBets() {
-      saveLocalCache();
-      if (!db) {
-        renderAll();
-        return;
-      }
-      const sid = currentSessionId();
-      const payload = {
-        sessionId: sid,
-        mode,
-        updatedAt: Date.now(),
-        matches
+      let state = getDefaultRound('LP01');
+      let ui = {
+        participantMode: false,
+        participantTeamId: null
       };
-      if (mode === 'solo') {
-        payload.soloPlayers = soloPlayers;
-        payload.soloScores = soloScores;
-      }
-      try {
-        await setDoc(doc(db, 'sideBets', sid), payload, { merge: true });
-      } catch (err) {
-        console.error('sideBets save error:', err);
-        showToast('Offline — saved locally on device', 'error');
-      }
-    }
 
-    function syncUrl() {
-      const url = new URL(window.location.href);
-      const keepJoin = url.searchParams.get('join');
-      const keepTeam = url.searchParams.get('team');
-      url.search = '';
-      if (mode === 'round') {
-        url.searchParams.set('round', roundCode);
-      } else {
-        url.searchParams.set('solo', soloId);
-      }
-      if (keepJoin === '1') url.searchParams.set('join', '1');
-      if (keepTeam) url.searchParams.set('team', keepTeam);
-      window.history.replaceState({}, '', url.toString());
-    }
-
-    function connectSession() {
-      if (unsubRound) { unsubRound(); unsubRound = null; }
-      if (unsubSideBets) { unsubSideBets(); unsubSideBets = null; }
-
-      syncUrl();
-      const sid = currentSessionId();
-
-      // Immediately hydrate from localStorage so offline / preview feels instant
-      const cached = loadLocalCache(sid);
-      if (cached) {
-        matches = Array.isArray(cached.matches) ? cached.matches : [];
-        if (mode === 'solo') {
-          soloPlayers = Array.isArray(cached.soloPlayers) ? cached.soloPlayers : [];
-          soloScores = (cached.soloScores && typeof cached.soloScores === 'object') ? cached.soloScores : {};
-        }
-      } else {
-        matches = [];
-        if (mode === 'solo') {
-          soloPlayers = [];
-          soloScores = {};
-        }
-      }
-
-      updateHeaderUI();
-      renderAll();
-
-      if (!db) {
-        setSyncBadge('offline', mode === 'round' ? `Offline (${roundCode})` : `Local Solo (${soloId})`);
-        return;
-      }
-
-      // 1. If Daily Round mode, listen READ-ONLY to rounds/{roundCode}
-      if (mode === 'round') {
-        setSyncBadge('connecting', `Connecting: ${roundCode}`);
-        unsubRound = onSnapshot(doc(db, 'rounds', roundCode), (snap) => {
-          if (snap.exists()) {
-            const data = snap.data() || {};
-            roundPlayers = Array.isArray(data.players)
-              ? data.players.map(p => ({
-                  id: p.id,
-                  name: p.name || 'Player',
-                  hcp: Number(p.hcp) || 0,
-                  tee: p.tee || 'Tee 3',
-                  phone: p.phone || ''
-                }))
-              : [];
-            roundScores = (data.scores && typeof data.scores === 'object') ? data.scores : {};
-          } else {
-            roundPlayers = [];
-            roundScores = {};
-          }
-          setSyncBadge('live', `Live Round ${roundCode}`);
-          renderAll();
-        }, (err) => {
-          console.error('rounds read error:', err);
-          setSyncBadge('offline', `Offline (${roundCode})`);
-          renderAll();
-        });
-      } else {
-        setSyncBadge('solo', `Solo Sync: ${soloId}`);
-      }
-
-      // 2. Listen READ/WRITE to sideBets/{sessionId}
-      unsubSideBets = onSnapshot(doc(db, 'sideBets', sid), (snap) => {
-        if (snap.exists()) {
-          const data = snap.data() || {};
-          if (Array.isArray(data.matches)) matches = data.matches;
-          if (mode === 'solo') {
-            if (Array.isArray(data.soloPlayers)) soloPlayers = data.soloPlayers;
-            if (data.soloScores && typeof data.soloScores === 'object') soloScores = data.soloScores;
-          }
-          saveLocalCache();
-          renderAll();
-        }
-      }, (err) => {
-        console.error('sideBets listener error:', err);
-      });
-    }
-
-    // ============================================================
-    // 5. SCORING & MATCH PLAY MATH (1v1 & 2-MAN BEST BALL)
-    // ============================================================
-    function getGrossScore(match, playerId, holeIdx) {
-      if (mode === 'solo') {
-        const s = soloScores[playerId]?.[holeIdx];
-        return (s !== null && s !== undefined && s !== '' && Number(s) > 0)
-          ? { gross: Number(s), source: 'solo' }
-          : { gross: null, source: 'empty' };
-      }
-      if (match.manualOverride) {
-        const ov = match.overrideScores?.[playerId]?.[holeIdx];
-        if (ov !== null && ov !== undefined && ov !== '' && Number(ov) > 0) {
-          return { gross: Number(ov), source: 'override' };
-        }
-      }
-      const live = roundScores[playerId]?.[holeIdx];
-      if (live !== null && live !== undefined && live !== '' && Number(live) > 0) {
-        return { gross: Number(live), source: 'live' };
-      }
-      return { gross: null, source: 'empty' };
-    }
-
-    function setScoreValue(matchId, playerId, holeIdx, val) {
-      const clean = (val === '' || val === null || isNaN(Number(val)))
-        ? null
-        : Math.max(1, Math.min(20, Math.round(Number(val))));
-
-      if (mode === 'solo') {
-        if (!Array.isArray(soloScores[playerId])) soloScores[playerId] = Array(18).fill(null);
-        soloScores[playerId][holeIdx] = clean;
-      } else {
-        const match = matches.find(m => m.id === matchId);
-        if (!match) return;
-        if (!match.overrideScores) match.overrideScores = {};
-        if (!Array.isArray(match.overrideScores[playerId])) match.overrideScores[playerId] = Array(18).fill(null);
-        match.overrideScores[playerId][holeIdx] = clean;
-      }
-      persistSideBets();
-      renderAll();
-    }
-
-    // 2-Man Best Ball strictly compares Team A's single lowest net vs Team B's single lowest net
-    function evaluateHole(match, holeIdx) {
-      const aNets = [];
-      const bNets = [];
-
-      match.sideA.forEach(pid => {
-        const p = getPlayer(pid);
-        const { gross } = getGrossScore(match, pid, holeIdx);
-        if (gross !== null) aNets.push(gross - getStrokesOnHole(p.hcp, holeIdx));
-      });
-      match.sideB.forEach(pid => {
-        const p = getPlayer(pid);
-        const { gross } = getGrossScore(match, pid, holeIdx);
-        if (gross !== null) bNets.push(gross - getStrokesOnHole(p.hcp, holeIdx));
-      });
-
-      if (!aNets.length || !bNets.length) return { winner: null, bestA: null, bestB: null };
-      const bestA = Math.min(...aNets);
-      const bestB = Math.min(...bNets);
-      const winner = bestA < bestB ? 'A' : bestB < bestA ? 'B' : 'H';
-      return { winner, bestA, bestB };
-    }
-
-    function evaluateSegment(match, startHole, amountPerHole) {
-      let diff = 0; // positive = Side A up
-      let played = 0;
-      const running = [];
-
-      for (let h = 0; h < 18; h++) {
-        if (h + 1 < startHole) { running.push(null); continue; }
-        const { winner } = evaluateHole(match, h);
-        if (!winner) { running.push(null); continue; }
-        played++;
-        if (winner === 'A') diff++;
-        else if (winner === 'B') diff--;
-        running.push(diff);
-      }
-
-      const dollars = Math.round(diff * amountPerHole);
-      const thruLabel = played === 18 ? 'FINAL' : played === 0 ? 'Not Started' : `thru ${played}`;
-      let status = played === 0 ? 'Not Started' : 'ALL SQUARE';
-      let shortStatus = 'AS';
-      if (diff > 0) {
-        status = `Side A ${diff} UP (${thruLabel})`;
-        shortStatus = `A ${diff} UP`;
-      } else if (diff < 0) {
-        status = `Side B ${Math.abs(diff)} UP (${thruLabel})`;
-        shortStatus = `B ${Math.abs(diff)} UP`;
-      } else if (played > 0) {
-        status = `ALL SQUARE (${thruLabel})`;
-      }
-      return { diff, played, dollars, status, shortStatus, running };
-    }
-
-    function computeMatchTotals(match) {
-      const main = evaluateSegment(match, 1, match.amountPerHole);
-      const presses = (match.presses || []).map(p => ({
-        ...p,
-        ...evaluateSegment(match, p.startHole, p.amountPerHole)
-      }));
-      const totalDollars = main.dollars + presses.reduce((s, p) => s + p.dollars, 0);
-      return { main, presses, totalDollars };
-    }
-
-    function formatSwing(dollars, match) {
-      if (dollars === 0) return 'All Square ($0)';
-      if (dollars > 0) return `${sideLabel(match.sideB)} owes ${sideLabel(match.sideA)} $${dollars}`;
-      return `${sideLabel(match.sideA)} owes ${sideLabel(match.sideB)} $${Math.abs(dollars)}`;
-    }
-
-    // ============================================================
-    // 6. SETTLEMENT ("WHO OWES WHOM") — 50/50 SPLIT FOR 2-MAN TEAMS
-    // ============================================================
-    function computeSettlement() {
-      const balances = {};
-      activePlayers().forEach(p => { balances[p.id] = 0; });
-
-      matches.forEach(match => {
-        const { totalDollars } = computeMatchTotals(match);
-        if (totalDollars === 0) return;
-
-        const perA = Math.round(totalDollars / match.sideA.length);
-        const perB = Math.round(totalDollars / match.sideB.length);
-
-        match.sideA.forEach(pid => { balances[pid] = (balances[pid] || 0) + perA; });
-        match.sideB.forEach(pid => { balances[pid] = (balances[pid] || 0) - perB; });
-      });
-
-      const debtors = [];
-      const creditors = [];
-      Object.entries(balances).forEach(([pid, amt]) => {
-        const r = Math.round(amt);
-        if (r < 0) debtors.push({ pid, amt: Math.abs(r) });
-        if (r > 0) creditors.push({ pid, amt: r });
-      });
-      debtors.sort((a, b) => b.amt - a.amt);
-      creditors.sort((a, b) => b.amt - a.amt);
-
-      const lines = [];
-      let i = 0, j = 0;
-      while (i < debtors.length && j < creditors.length) {
-        const pay = Math.min(debtors[i].amt, creditors[j].amt);
-        if (pay > 0) {
-          lines.push({
-            fromName: getPlayer(debtors[i].pid).name,
-            toName: getPlayer(creditors[j].pid).name,
-            amount: pay
-          });
-        }
-        debtors[i].amt -= pay;
-        creditors[j].amt -= pay;
-        if (debtors[i].amt === 0) i++;
-        if (creditors[j].amt === 0) j++;
-      }
-
-      return { balances, lines };
-    }
-
-    // ============================================================
-    // 7. UI RENDERERS
-    // ============================================================
-    function updateHeaderUI() {
-      const isRound = mode === 'round';
-      document.getElementById('mode-btn-round').className = isRound
-        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950 shadow-sm'
-        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-emerald-100 hover:bg-white/10';
-      document.getElementById('mode-btn-solo').className = !isRound
-        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-amber-400 text-slate-950 shadow-sm'
-        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer text-emerald-100 hover:bg-white/10';
-
-      document.getElementById('session-bar-round').classList.toggle('hidden', !isRound);
-      document.getElementById('session-bar-solo').classList.toggle('hidden', isRound);
-      const backLink = document.getElementById('back-to-game-link');
-      const incomingParams = new URLSearchParams(window.location.search);
-      const isParticipantReturn = incomingParams.get('join') === '1';
-      const returnTeam = (incomingParams.get('team') || '').trim();
-      backLink.classList.toggle('hidden', !isRound);
-      const returnParams = new URLSearchParams({ round: roundCode });
-      if (isParticipantReturn) {
-        returnParams.set('join', '1');
-        if (returnTeam) returnParams.set('team', returnTeam);
-      }
-      backLink.href = `index.html?${returnParams.toString()}`;
-      document.getElementById('input-round-code').value = roundCode;
-      document.getElementById('solo-session-label').textContent = soloId;
-      document.getElementById('settle-session-label').textContent = isRound ? `Round ${roundCode}` : soloId;
-      document.getElementById('new-match-subtitle').textContent = isRound
-        ? `Live gross scores feed automatically from rounds/${roundCode} (read-only).`
-        : `Standalone session ${soloId} — enter scores directly inside each match card.`;
-    }
-
-    function renderAll() {
-      const players = activePlayers();
-      document.getElementById('nav-matches-count').textContent = matches.length;
-      document.getElementById('nav-players-count').textContent = players.length;
-
-      document.getElementById('empty-round-banner').classList.toggle('hidden', !(mode === 'round' && players.length === 0));
-      document.getElementById('empty-round-code').textContent = roundCode;
-
-      renderPlayerSelects(players);
-      renderPlayersTab(players);
-      renderMatches();
-      renderSettlement();
-    }
-
-    function renderTabs() {
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        const active = btn.dataset.tab === activeTab;
-        btn.className = active
-          ? 'nav-tab flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition bg-white text-golf-green shadow-sm cursor-pointer'
-          : 'nav-tab flex-1 sm:flex-none whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition text-emerald-100 hover:bg-white/10 cursor-pointer';
-      });
-      document.querySelectorAll('.tab-panel').forEach(p => {
-        p.classList.toggle('hidden', p.id !== `tab-${activeTab}`);
-      });
-    }
-
-    function renderPlayerSelects(players) {
-      const opts = players.length
-        ? players.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (HCP ${fmtHcp(p.hcp)})</option>`).join('')
-        : `<option value="">— Add players first —</option>`;
-
-      ['sel-a1', 'sel-a2', 'sel-b1', 'sel-b2'].forEach((id, idx) => {
+      function setText(id, val) {
         const el = document.getElementById(id);
-        const prev = el.value;
-        el.innerHTML = opts;
-        if (prev && players.some(p => p.id === prev)) el.value = prev;
-        else if (players[idx]) el.value = players[idx].id;
-      });
-    }
-
-    function renderPlayersTab(players) {
-      const isSolo = mode === 'solo';
-      document.getElementById('players-tab-title').textContent = isSolo ? `Standalone Players (${soloId})` : `Daily Round Roster (${roundCode})`;
-      document.getElementById('players-tab-desc').textContent = isSolo
-        ? 'Add golfers right here with Name, Direct Handicap (-2 for +2), Tee, and optional phone.'
-        : 'Synced live (read-only) from the main Lone Palm app.';
-      document.getElementById('solo-add-player-form').classList.toggle('hidden', !isSolo);
-
-      const box = document.getElementById('players-list-container');
-      if (!players.length) {
-        box.innerHTML = `<div class="p-6 text-center text-xs font-medium text-slate-400">${isSolo ? 'No players yet. Add at least 2 golfers above to start a match.' : 'No players found in this round yet.'}</div>`;
-        return;
+        if (el) el.textContent = String(val);
       }
 
-      box.innerHTML = players.map(p => `
-        <div class="px-4 py-3 flex items-center justify-between gap-2 text-sm">
-          <div class="min-w-0">
-            <div class="font-bold text-slate-900 truncate">${escapeHtml(p.name)}</div>
-            <div class="text-[11px] font-medium text-slate-500">${escapeHtml(p.tee || 'Tee 3')} &bull; HCP ${fmtHcp(p.hcp)}${p.phone ? ` &bull; ${escapeHtml(p.phone)}` : ''}</div>
-          </div>
-          ${isSolo ? `
-            <button type="button" data-del-solo-player="${escapeHtml(p.id)}"
-                    class="px-2.5 py-1 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 cursor-pointer">
-              Remove
-            </button>
-          ` : `<span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-50 text-golf-green">Live</span>`}
-        </div>
-      `).join('');
-    }
-
-    function renderMatches() {
-      const list = document.getElementById('matches-list');
-      const empty = document.getElementById('matches-empty-state');
-      if (!matches.length) {
-        list.innerHTML = '';
-        empty.classList.remove('hidden');
-        return;
+      function uid(prefix) {
+        return `${prefix || 'bet'}_${Math.random().toString(36).slice(2, 8)}`;
       }
-      empty.classList.add('hidden');
 
-      list.innerHTML = matches.map(match => {
-        const { main, presses, totalDollars } = computeMatchTotals(match);
-        const isExpanded = expandedMatches.has(match.id);
-        const isEditable = mode === 'solo' || !!match.manualOverride;
-        const formatLabel = match.format === '2v2' ? '2-Man Best Ball' : '1v1 Net Match Play';
-        const allIds = [...match.sideA, ...match.sideB];
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-        const statusBadgeClass = main.diff > 0
-          ? 'bg-golf-green text-white'
-          : main.diff < 0
-            ? 'bg-amber-600 text-white'
-            : 'bg-slate-200 text-slate-700';
+      function showToast(msg, type) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const bg = type === 'error' ? 'bg-red-700' : type === 'success' ? 'bg-emerald-800' : 'bg-slate-900';
+        el.className = `${bg} text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs sm:text-sm font-bold text-center pointer-events-auto transition-opacity duration-300`;
+        el.textContent = String(msg || '');
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+        }, 2800);
+      }
 
-        // Pending Press Banner (Accept / Decline Workflow)
-        let pendingPressHtml = '';
-        if (match.pendingPress) {
-          const pp = match.pendingPress;
-          const reqLabel = pp.requestedBy === 'A' ? `Side A (${sideLabel(match.sideA)})` : `Side B (${sideLabel(match.sideB)})`;
-          pendingPressHtml = `
-            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="text-[11px] font-black uppercase tracking-wider text-amber-900">Pending Press Request</div>
-                  <div class="text-xs font-bold text-amber-950 mt-0.5">
-                    ${escapeHtml(reqLabel)} requests a press starting on <strong>Hole ${pp.startHole}</strong> at <strong>$${pp.amountPerHole}/hole</strong>.
-                  </div>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-accept-press="${escapeHtml(match.id)}"
-                        class="py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer">
-                  ✓ Accept Press
-                </button>
-                <button type="button" data-decline-press="${escapeHtml(match.id)}"
-                        class="py-2 rounded-xl bg-white hover:bg-rose-50 border border-rose-300 text-rose-700 text-xs font-black transition cursor-pointer">
-                  ✕ Decline
-                </button>
-              </div>
-            </div>
-          `;
+      function enforceParticipantMode() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('join') === '1') {
+          ui.participantMode = true;
+          ui.participantTeamId = (params.get('team') || '').trim() || null;
+        }
+        document.body.classList.toggle('participant-mode', ui.participantMode);
+        const badge = document.getElementById('participant-badge');
+        if (badge) badge.classList.toggle('hidden', !ui.participantMode);
+      }
+
+      function sanitizeRound(raw, roundCode) {
+        const code = String(roundCode || raw?.roundCode || 'LP01').trim().toUpperCase();
+        const src = (raw && typeof raw === 'object') ? raw : {};
+        return Object.assign(getDefaultRound(code), {
+          roundCode: code,
+          roundLocked: !!src.roundLocked || !!src.roundFinalized,
+          roundFinalized: !!src.roundFinalized,
+          manualUnlock: src.roundFinalized ? false : !!src.manualUnlock,
+          players: Array.isArray(src.players) ? src.players : [],
+          teams: Array.isArray(src.teams) ? src.teams : [],
+          sideBets: Array.isArray(src.sideBets) ? src.sideBets : []
+        });
+      }
+
+      function readRoundCache(roundCode) {
+        if (!roundCode) return null;
+        try {
+          const raw = localStorage.getItem(`${ROUND_CACHE_PREFIX}${roundCode}`);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || (parsed.roundCode && String(parsed.roundCode).toUpperCase() !== roundCode)) {
+            return null;
+          }
+          return sanitizeRound(parsed, roundCode);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeRoundCache(roundObj) {
+        const clean = sanitizeRound(roundObj, roundObj.roundCode || 'LP01');
+        try {
+          localStorage.setItem(`${ROUND_CACHE_PREFIX}${clean.roundCode}`, JSON.stringify(clean));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+        } catch (err) {}
+        return clean;
+      }
+
+      function loadInitialRound() {
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = ((params.get('round') || '').trim() || 'LP01').toUpperCase();
+        const cached = readRoundCache(urlCode);
+        if (cached) {
+          state = cached;
+          return;
+        }
+        try {
+          const fallbackRaw = localStorage.getItem(STORAGE_KEY);
+          if (fallbackRaw) {
+            const parsed = JSON.parse(fallbackRaw);
+            if (parsed && String(parsed.roundCode || '').toUpperCase() === urlCode) {
+              state = sanitizeRound(parsed, urlCode);
+              return;
+            }
+          }
+        } catch (err) {}
+        state = getDefaultRound(urlCode);
+      }
+
+      function saveRound() {
+        state = writeRoundCache(state);
+        if (typeof window.syncRoundToCloud === 'function') {
+          window.syncRoundToCloud(state);
+        }
+      }
+
+      window.applyRemoteRoundData = function (remoteData) {
+        if (!remoteData || typeof remoteData !== 'object') return;
+        const incomingCode = String(remoteData.roundCode || state.roundCode || 'LP01').trim().toUpperCase();
+        if (incomingCode !== String(state.roundCode || '').trim().toUpperCase()) {
+          return;
+        }
+        const merged = Object.assign({}, state, remoteData, { roundCode: incomingCode });
+        state = writeRoundCache(merged);
+        renderAll();
+      };
+
+      function getSideOptions() {
+        const opts = [];
+        (state.teams || []).forEach(t => {
+          if (t && t.id && t.name) opts.push({ value: `team:${t.id}`, label: `Team: ${t.name}` });
+        });
+        (state.players || []).forEach(p => {
+          if (p && p.id && p.name) opts.push({ value: `player:${p.id}`, label: `Player: ${p.name}` });
+        });
+        if (!opts.length) {
+          opts.push({ value: 'side:A', label: 'Side A' }, { value: 'side:B', label: 'Side B' });
+        }
+        return opts;
+      }
+
+      function populateSideSelects() {
+        const opts = getSideOptions();
+        const selA = document.getElementById('bet-side-a');
+        const selB = document.getElementById('bet-side-b');
+        if (!selA || !selB) return;
+        const prevA = selA.value;
+        const prevB = selB.value;
+        const html = opts.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+        selA.innerHTML = html;
+        selB.innerHTML = html;
+        if (opts.some(o => o.value === prevA)) selA.value = prevA;
+        if (opts.some(o => o.value === prevB)) selB.value = prevB;
+        else if (opts.length > 1) selB.selectedIndex = 1;
+      }
+
+      function createSideBet() {
+        if (state.roundFinalized) {
+          showToast('Round is finalized. Only an admin can reopen it first.', 'error');
+          return;
+        }
+        const titleEl = document.getElementById('bet-title-input');
+        const sideAEl = document.getElementById('bet-side-a');
+        const sideBEl = document.getElementById('bet-side-b');
+        const amtEl = document.getElementById('bet-amount-input');
+
+        const title = (titleEl?.value || '').trim() || 'Side Match';
+        const sideA = sideAEl?.options[sideAEl.selectedIndex]?.text || 'Side A';
+        const sideB = sideBEl?.options[sideBEl.selectedIndex]?.text || 'Side B';
+        const amount = Math.max(1, Math.round(Number(amtEl?.value) || 10));
+
+        if (!Array.isArray(state.sideBets)) state.sideBets = [];
+        state.sideBets.unshift({
+          id: uid('bet'),
+          roundCode: state.roundCode,
+          title,
+          sideA,
+          sideB,
+          amount,
+          winner: null,
+          presses: []
+        });
+
+        if (titleEl) titleEl.value = '';
+        if (amtEl) amtEl.value = '';
+        saveRound();
+        renderAll();
+        showToast(`Added side bet for Round ${state.roundCode}`, 'success');
+      }
+
+      function addPress(betId) {
+        if (state.roundFinalized) {
+          showToast('Round is finalized. Reopen round to press.', 'error');
+          return;
+        }
+        const bet = (state.sideBets || []).find(b => b.id === betId);
+        if (!bet) return;
+        if (!Array.isArray(bet.presses)) bet.presses = [];
+        bet.presses.push({
+          id: uid('prs'),
+          amount: bet.amount,
+          status: 'pending', // pending | accepted | declined
+          winner: null
+        });
+        saveRound();
+        renderAll();
+        showToast('Press proposed!', 'info');
+      }
+
+      function respondPress(betId, pressId, status) {
+        if (state.roundFinalized) {
+          showToast('Round is finalized.', 'error');
+          return;
+        }
+        const bet = (state.sideBets || []).find(b => b.id === betId);
+        if (!bet || !Array.isArray(bet.presses)) return;
+        const press = bet.presses.find(p => p.id === pressId);
+        if (!press) return;
+        press.status = status;
+        if (status !== 'accepted') press.winner = null;
+        saveRound();
+        renderAll();
+      }
+
+      function setBetWinner(betId, winner) {
+        if (state.roundFinalized) {
+          showToast('Round is finalized. Reopen first to change winners.', 'error');
+          return;
+        }
+        const bet = (state.sideBets || []).find(b => b.id === betId);
+        if (!bet) return;
+        bet.winner = (bet.winner === winner) ? null : winner;
+        saveRound();
+        renderAll();
+      }
+
+      function setPressWinner(betId, pressId, winner) {
+        if (state.roundFinalized) {
+          showToast('Round is finalized. Reopen first to change winners.', 'error');
+          return;
+        }
+        const bet = (state.sideBets || []).find(b => b.id === betId);
+        if (!bet || !Array.isArray(bet.presses)) return;
+        const press = bet.presses.find(p => p.id === pressId);
+        if (!press || press.status !== 'accepted') return;
+        press.winner = (press.winner === winner) ? null : winner;
+        saveRound();
+        renderAll();
+      }
+
+      function deleteBet(betId) {
+        if (state.roundFinalized) {
+          showToast('Round is finalized. Reopen first to delete.', 'error');
+          return;
+        }
+        state.sideBets = (state.sideBets || []).filter(b => b.id !== betId);
+        saveRound();
+        renderAll();
+      }
+
+      function finalizeRoundFromBets() {
+        if (ui.participantMode) {
+          showToast('Admin access required to finalize a round.', 'error');
+          return;
+        }
+        state.roundFinalized = true;
+        state.roundLocked = true;
+        state.manualUnlock = false;
+        saveRound();
+        renderAll();
+        showToast(`Round ${state.roundCode} finalized!`, 'success');
+      }
+
+      function reopenRoundFromBets() {
+        if (ui.participantMode) {
+          showToast('Admin access required to reopen a round.', 'error');
+          return;
+        }
+        state.roundFinalized = false;
+        state.roundLocked = true;
+        state.manualUnlock = false;
+        saveRound();
+        renderAll();
+        showToast(`Round ${state.roundCode} reopened.`, 'info');
+      }
+
+      function renderSettlementSummary() {
+        setText('settlement-round-code', state.roundCode || 'LP01');
+        const body = document.getElementById('settlement-summary-body');
+        if (!body) return;
+
+        const balances = {};
+        let decidedCount = 0;
+
+        function applyOutcome(sideA, sideB, amount, winner) {
+          const amt = Math.max(0, Number(amount) || 0);
+          if (!amt || !winner || winner === 'push') return;
+          decidedCount++;
+          if (!(sideA in balances)) balances[sideA] = 0;
+          if (!(sideB in balances)) balances[sideB] = 0;
+          if (winner === 'A') {
+            balances[sideA] += amt;
+            balances[sideB] -= amt;
+          } else if (winner === 'B') {
+            balances[sideB] += amt;
+            balances[sideA] -= amt;
+          }
         }
 
-        // Collapsible 18-hole scorecard
-        let scorecardHtml = '';
-        if (isExpanded) {
-          const headerCols = allIds.map((pid, idx) => {
-            const p = getPlayer(pid);
-            const isA = idx < match.sideA.length;
-            return `<th class="py-2 px-1 text-center ${isA ? 'text-golf-green' : 'text-amber-800'}">
-              <div class="truncate max-w-[60px] mx-auto">${escapeHtml(p.name)}</div>
-              <div class="text-[9px] font-semibold opacity-75">HCP ${fmtHcp(p.hcp)}</div>
-            </th>`;
-          }).join('');
+        (state.sideBets || []).forEach(b => {
+          applyOutcome(b.sideA, b.sideB, b.amount, b.winner);
+          (b.presses || []).forEach(pr => {
+            if (pr.status === 'accepted') {
+              applyOutcome(b.sideA, b.sideB, pr.amount, pr.winner);
+            }
+          });
+        });
 
-          const rowsHtml = PAR.map((par, h) => {
-            const holeNum = h + 1;
-            const si = MENS_SI[h];
-            const { winner, bestA, bestB } = evaluateHole(match, h);
-            const run = main.running[h];
-            const runStr = run === null ? '—' : run === 0 ? 'AS' : run > 0 ? `A ${run}↑` : `B ${Math.abs(run)}↑`;
-            const hasPressStart = presses.some(p => p.startHole === holeNum);
+        setText('settlement-decided-pill', `${decidedCount} decided`);
 
-            const winBadge = winner === 'A'
-              ? '<span class="inline-block w-6 h-6 leading-6 rounded-full bg-golf-green text-white text-[11px] font-black">A</span>'
-              : winner === 'B'
-                ? '<span class="inline-block w-6 h-6 leading-6 rounded-full bg-amber-600 text-white text-[11px] font-black">B</span>'
-                : winner === 'H'
-                  ? '<span class="inline-block w-6 h-6 leading-6 rounded-full bg-slate-200 text-slate-600 text-[11px] font-bold">½</span>'
-                  : '<span class="text-slate-300 text-xs">—</span>';
+        const entries = Object.entries(balances)
+          .filter(([, net]) => net !== 0)
+          .sort((a, b) => b[1] - a[1]);
 
-            const playerCells = allIds.map(pid => {
-              const p = getPlayer(pid);
-              const strokes = getStrokesOnHole(p.hcp, h);
-              const { gross, source } = getGrossScore(match, pid, h);
-              const net = gross !== null ? gross - strokes : null;
-
-              let dots = '';
-              if (strokes > 0) dots = Array(strokes).fill('<span class="stroke-dot-get"></span>').join('');
-              else if (strokes < 0) dots = Array(Math.abs(strokes)).fill('<span class="stroke-dot-give"></span>').join('');
-
-              if (isEditable) {
-                return `<td class="py-1.5 px-1 text-center">
-                  <div class="inline-flex items-center gap-0.5">
-                    <button type="button" data-step-match="${escapeHtml(match.id)}" data-step-player="${escapeHtml(pid)}" data-step-hole="${h}" data-step-delta="-1"
-                            class="w-5 h-7 rounded bg-slate-100 text-slate-700 font-black text-xs cursor-pointer">−</button>
-                    <input type="number" min="1" max="20" inputmode="numeric"
-                           data-score-match="${escapeHtml(match.id)}" data-score-player="${escapeHtml(pid)}" data-score-hole="${h}"
-                           value="${gross !== null ? gross : ''}" placeholder="—"
-                           class="score-input w-8 h-7 text-center font-black text-xs rounded border ${source === 'override' ? 'border-amber-500 bg-amber-50' : 'border-slate-300 bg-white'}" />
-                    <button type="button" data-step-match="${escapeHtml(match.id)}" data-step-player="${escapeHtml(pid)}" data-step-hole="${h}" data-step-delta="1"
-                            class="w-5 h-7 rounded bg-golf-green text-white font-black text-xs cursor-pointer">+</button>
-                  </div>
-                  <div class="h-2 flex items-center justify-center mt-0.5">${dots}</div>
-                  <div class="text-[9px] font-bold text-slate-500">${net !== null ? `N:${net}` : ''}</div>
-                </td>`;
-              }
-
-              return `<td class="py-2 px-1 text-center">
-                <div class="font-extrabold text-sm text-slate-900">${gross !== null ? gross : '<span class="text-slate-300">—</span>'}</div>
-                <div class="h-2 flex items-center justify-center">${dots}</div>
-                <div class="text-[10px] font-bold ${net !== null ? 'text-golf-green' : 'text-transparent'}">${net !== null ? `N:${net}` : '-'}</div>
-              </td>`;
-            }).join('');
-
-            const bestBallCell = match.format === '2v2'
-              ? `<td class="py-2 px-1 text-center text-[10px] font-extrabold text-slate-600">${(bestA !== null && bestB !== null) ? `<span class="text-golf-green">${bestA}</span>-<span class="text-amber-800">${bestB}</span>` : '—'}</td>`
-              : '';
-
-            return `<tr class="${h === 9 ? 'border-t-2 border-slate-300' : 'border-t border-slate-100'} hover:bg-slate-50">
-              <td class="py-2 px-2 text-left sticky left-0 bg-white">
-                <div class="font-black text-xs text-slate-900 flex items-center gap-1">
-                  H${holeNum}
-                  ${hasPressStart ? '<span class="px-1 rounded bg-amber-300 text-slate-950 text-[8px] font-black">P</span>' : ''}
-                </div>
-                <div class="text-[9px] font-semibold text-slate-400">P${par} · SI ${si}</div>
-              </td>
-              ${playerCells}
-              ${bestBallCell}
-              <td class="py-2 px-1 text-center">${winBadge}</td>
-              <td class="py-2 px-1.5 text-center text-[11px] font-extrabold text-slate-600">${runStr}</td>
-            </tr>`;
-          }).join('');
-
-          scorecardHtml = `
-            <div class="border-t border-slate-200 bg-slate-50/60">
-              <div class="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200">
-                <div class="flex items-center gap-3 text-[11px] font-bold text-slate-600">
-                  <span class="inline-flex items-center gap-1"><span class="stroke-dot-get"></span>Stroke</span>
-                  <span class="inline-flex items-center gap-1"><span class="stroke-dot-give"></span>+HCP Give Back</span>
-                </div>
-                ${mode === 'round' ? `
-                  <label class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 cursor-pointer">
-                    <input type="checkbox" class="toggle-override w-4 h-4 rounded accent-amber-600"
-                           data-match-id="${escapeHtml(match.id)}" ${match.manualOverride ? 'checked' : ''} />
-                    <span>Override / Edit Scores Manually</span>
-                  </label>
-                ` : `<span class="text-[11px] font-bold text-golf-green">Direct Entry Mode</span>`}
-              </div>
-              <div class="overflow-x-auto no-scrollbar">
-                <table class="w-full text-center border-collapse min-w-[390px]">
-                  <thead class="bg-slate-100 text-[10px] font-extrabold uppercase text-slate-600">
-                    <tr>
-                      <th class="py-2 px-2 text-left sticky left-0 bg-slate-100">Hole</th>
-                      ${headerCols}
-                      ${match.format === '2v2' ? '<th class="py-2 px-1">Best</th>' : ''}
-                      <th class="py-2 px-1">Win</th>
-                      <th class="py-2 px-1.5">Match</th>
-                    </tr>
-                  </thead>
-                  <tbody class="bg-white">${rowsHtml}</tbody>
-                </table>
-              </div>
-            </div>
-          `;
+        if (!entries.length) {
+          body.innerHTML = `<div class="text-xs font-medium text-slate-400 text-center py-2">No settled side-bet balances yet for Round ${escapeHtml(state.roundCode || 'LP01')}.</div>`;
+          return;
         }
 
-        const oppPhones = allIds.map(id => getPlayer(id).phone).filter(Boolean);
-        const shareUrl = buildMatchShareUrl(match.id);
-        const smsHref = buildSmsHref(oppPhones, `Lone Palm Side Bet: ${sideLabel(match.sideA)} vs ${sideLabel(match.sideB)} ($${match.amountPerHole}/hole). Live board: ${shareUrl}`);
-
-        return `
-          <article class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 space-y-3">
-              <!-- Top Badges -->
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-golf-green text-[10px] font-black uppercase tracking-wider">${formatLabel}</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[10px] font-black">$${match.amountPerHole}/hole</span>
-                    ${match.pendingPress ? '<span class="px-2 py-0.5 rounded-lg bg-amber-300 text-slate-950 text-[10px] font-black uppercase">Press Pending</span>' : ''}
-                  </div>
-                  ${match.note ? `<div class="text-xs text-slate-500 font-medium mt-1">${escapeHtml(match.note)}</div>` : ''}
-                </div>
-                <span class="shrink-0 px-2.5 py-1 rounded-xl text-xs font-black ${statusBadgeClass}">${main.shortStatus}</span>
-              </div>
-
-              <!-- Sides -->
-              <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm sm:text-base font-extrabold">
-                <div class="text-golf-green truncate">A: ${escapeHtml(sideLabel(match.sideA))}</div>
-                <div class="text-[11px] font-black text-slate-400">VS</div>
-                <div class="text-amber-800 text-right truncate">B: ${escapeHtml(sideLabel(match.sideB))}</div>
-              </div>
-
-              <!-- Main Match + Active Presses -->
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-                  <span class="font-bold text-slate-700">Main Match • ${escapeHtml(main.status)}</span>
-                  <span class="font-black ${main.diff > 0 ? 'text-golf-green' : main.diff < 0 ? 'text-amber-700' : 'text-slate-600'}">
-                    ${main.dollars >= 0 ? `+$${main.dollars}` : `-$${Math.abs(main.dollars)}`} A
-                  </span>
-                </div>
-
-                ${presses.map((p, idx) => `
-                  <div class="flex items-center justify-between bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2 text-xs">
-                    <span class="font-bold text-amber-950">Press #${idx + 1} (H${p.startHole}, $${p.amountPerHole}): ${p.shortStatus}</span>
-                    <div class="flex items-center gap-2">
-                      <span class="font-black ${p.diff > 0 ? 'text-golf-green' : p.diff < 0 ? 'text-amber-800' : 'text-slate-600'}">
-                        ${p.dollars >= 0 ? `+$${p.dollars}` : `-$${Math.abs(p.dollars)}`} A
-                      </span>
-                      <button type="button" data-del-press-match="${escapeHtml(match.id)}" data-del-press-id="${escapeHtml(p.id)}"
-                              class="text-rose-500 hover:text-rose-700 font-black px-1 cursor-pointer">&times;</button>
-                    </div>
-                  </div>
-                `).join('')}
-
-                ${match.lastDeclinedNote && !match.pendingPress ? `<div class="text-[11px] font-semibold text-slate-400 px-1">${escapeHtml(match.lastDeclinedNote)}</div>` : ''}
-              </div>
-
-              <!-- Pending Press Accept/Decline Banner -->
-              ${pendingPressHtml}
-
-              <!-- Combined Dollar Swing -->
-              <div class="bg-golf-green text-white rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs sm:text-sm">
-                <span class="font-bold text-emerald-100">${main.played}/18 holes played</span>
-                <span class="font-black text-amber-300 text-right">${escapeHtml(formatSwing(totalDollars, match))}</span>
-              </div>
-
-              <!-- Action Buttons -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <button type="button" data-toggle-expand="${escapeHtml(match.id)}"
-                        class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition cursor-pointer">
-                  ${isExpanded ? 'Hide Scorecard ▲' : '18-Hole Scorecard ▼'}
-                </button>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <button type="button" data-share-match="${escapeHtml(match.id)}"
-                          class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-golf-green text-xs font-extrabold transition cursor-pointer">
-                    Share Link
-                  </button>
-                  <a href="${escapeHtml(smsHref)}"
-                     class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition">
-                    Text
-                  </a>
-                  <button type="button" data-open-press="${escapeHtml(match.id)}"
-                          class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition cursor-pointer">
-                    Request Press
-                  </button>
-                  <button type="button" data-delete-match="${escapeHtml(match.id)}"
-                          class="px-2.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition cursor-pointer">
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            ${scorecardHtml}
-          </article>
-        `;
-      }).join('');
-    }
-
-    function renderSettlement() {
-      const { balances, lines } = computeSettlement();
-      const linesEl = document.getElementById('settlement-lines');
-      const balEl = document.getElementById('settlement-balances');
-
-      if (!lines.length) {
-        linesEl.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center text-xs font-bold text-slate-500">All matches are currently square — no money owed yet.</div>`;
-      } else {
-        linesEl.innerHTML = lines.map(l => `
-          <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-sm">
-            <span class="font-bold text-slate-800">${escapeHtml(l.fromName)} owes <span class="text-golf-green font-extrabold">${escapeHtml(l.toName)}</span></span>
-            <span class="font-black text-golf-green text-base">$${l.amount}</span>
-          </div>
-        `).join('');
-      }
-
-      const sorted = activePlayers()
-        .map(p => ({ p, bal: Math.round(balances[p.id] || 0) }))
-        .sort((a, b) => b.bal - a.bal);
-
-      balEl.innerHTML = sorted.length
-        ? sorted.map(({ p, bal }) => `
-            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
-              <span class="font-bold text-slate-800">${escapeHtml(p.name)}</span>
-              <span class="font-black ${bal > 0 ? 'text-golf-green' : bal < 0 ? 'text-rose-600' : 'text-slate-500'}">
-                ${bal > 0 ? `+$${bal}` : bal < 0 ? `-$${Math.abs(bal)}` : '$0'}
+        body.innerHTML = entries.map(([name, net]) => {
+          const positive = net > 0;
+          return `
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${positive ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} text-xs sm:text-sm">
+              <span class="font-extrabold text-slate-900 truncate">${escapeHtml(name)}</span>
+              <span class="font-black ${positive ? 'text-golf-green' : 'text-rose-700'} shrink-0">
+                ${positive ? `+$${net} (Collects)` : `-$${Math.abs(net)} (Owes)`}
               </span>
             </div>
-          `).join('')
-        : `<div class="text-xs text-slate-400">No players in session yet.</div>`;
-    }
-
-    // ============================================================
-    // 8. EVENT HANDLERS
-    // ============================================================
-    document.getElementById('solo-p-tee').innerHTML = TEES.map(t =>
-      `<option value="${t}" ${t === 'Tee 3' ? 'selected' : ''}>${t}</option>`
-    ).join('');
-
-    // Mode switchers
-    document.getElementById('mode-btn-round').addEventListener('click', () => {
-      mode = 'round';
-      connectSession();
-    });
-    document.getElementById('mode-btn-solo').addEventListener('click', () => {
-      mode = 'solo';
-      connectSession();
-    });
-    document.getElementById('btn-switch-to-solo-from-banner').addEventListener('click', () => {
-      mode = 'solo';
-      activeTab = 'players';
-      renderTabs();
-      connectSession();
-    });
-    document.getElementById('btn-load-round').addEventListener('click', () => {
-      const code = document.getElementById('input-round-code').value.trim().toUpperCase();
-      if (!code) return;
-      roundCode = code;
-      mode = 'round';
-      connectSession();
-      showToast(`Loaded Round ${roundCode}`, 'success');
-    });
-    document.getElementById('btn-new-solo').addEventListener('click', () => {
-      soloId = makeSoloId();
-      localStorage.setItem(LS_PREFIX + 'last_solo', soloId);
-      mode = 'solo';
-      connectSession();
-      showToast(`Started new Solo session ${soloId}`, 'success');
-    });
-
-    // Tabs
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeTab = btn.dataset.tab;
-        renderTabs();
-        if (activeTab === 'settle') renderSettlement();
-      });
-    });
-    document.getElementById('btn-empty-new-match').addEventListener('click', () => {
-      activeTab = 'new';
-      renderTabs();
-    });
-
-    // Add standalone player
-    document.getElementById('btn-solo-add-player').addEventListener('click', async () => {
-      const nameEl = document.getElementById('solo-p-name');
-      const hcpEl = document.getElementById('solo-p-hcp');
-      const teeEl = document.getElementById('solo-p-tee');
-      const phoneEl = document.getElementById('solo-p-phone');
-      const name = nameEl.value.trim();
-      if (!name) { showToast('Enter a player name', 'error'); return; }
-      const p = {
-        id: `sp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        name,
-        hcp: Math.round(Number(hcpEl.value) || 0),
-        tee: teeEl.value || 'Tee 3',
-        phone: phoneEl.value.trim()
-      };
-      soloPlayers.push(p);
-      soloScores[p.id] = Array(18).fill(null);
-      nameEl.value = '';
-      hcpEl.value = '';
-      phoneEl.value = '';
-      await persistSideBets();
-      renderAll();
-      showToast(`Added ${p.name}`, 'success');
-    });
-
-    // Remove standalone player
-    document.getElementById('players-list-container').addEventListener('click', async (e) => {
-      const del = e.target.closest('[data-del-solo-player]');
-      if (!del) return;
-      const id = del.dataset.delSoloPlayer;
-      soloPlayers = soloPlayers.filter(p => p.id !== id);
-      delete soloScores[id];
-      await persistSideBets();
-      renderAll();
-    });
-
-    // Format toggle
-    document.querySelectorAll('.format-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedFormat = btn.dataset.format;
-        document.querySelectorAll('.format-btn').forEach(b => {
-          const active = b.dataset.format === selectedFormat;
-          b.className = active
-            ? 'format-btn p-3.5 rounded-2xl border-2 text-left transition border-golf-green bg-emerald-50 cursor-pointer'
-            : 'format-btn p-3.5 rounded-2xl border-2 text-left transition border-slate-200 bg-white hover:border-slate-300 cursor-pointer';
-        });
-        const is2v2 = selectedFormat === '2v2';
-        document.getElementById('wrap-a2').classList.toggle('hidden', !is2v2);
-        document.getElementById('wrap-b2').classList.toggle('hidden', !is2v2);
-        document.getElementById('side-a-heading').textContent = is2v2 ? 'Side A (Team)' : 'Side A';
-        document.getElementById('side-b-heading').textContent = is2v2 ? 'Side B (Team)' : 'Side B';
-      });
-    });
-
-    // Amount UI sync ($1–$25 max)
-    function setAmountUI(val) {
-      const v = clampAmount(val);
-      document.getElementById('bet-amount-input').value = v;
-      document.getElementById('bet-amount-slider').value = v;
-      document.getElementById('bet-amount-preview').textContent = v;
-      document.querySelectorAll('.amt-preset').forEach(b => {
-        const hit = Number(b.dataset.amt) === v;
-        b.className = hit
-          ? 'amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-golf-green bg-golf-green text-white cursor-pointer'
-          : 'amt-preset py-2.5 rounded-xl text-xs sm:text-sm font-black border-2 transition border-slate-200 bg-white text-slate-700 cursor-pointer';
-      });
-    }
-    document.querySelectorAll('.amt-preset').forEach(b => b.addEventListener('click', () => setAmountUI(b.dataset.amt)));
-    document.getElementById('bet-amount-slider').addEventListener('input', e => setAmountUI(e.target.value));
-    document.getElementById('bet-amount-input').addEventListener('change', e => setAmountUI(e.target.value));
-
-    // Create Match
-    document.getElementById('btn-create-match').addEventListener('click', async () => {
-      const errBox = document.getElementById('new-match-error');
-      errBox.classList.add('hidden');
-      const needed = selectedFormat === '2v2' ? 4 : 2;
-      if (activePlayers().length < needed) {
-        errBox.textContent = `Need at least ${needed} players to start a ${selectedFormat === '2v2' ? '2-Man Best Ball' : '1v1'} match.`;
-        errBox.classList.remove('hidden');
-        return;
+          `;
+        }).join('');
       }
 
-      const a1 = document.getElementById('sel-a1').value;
-      const a2 = document.getElementById('sel-a2').value;
-      const b1 = document.getElementById('sel-b1').value;
-      const b2 = document.getElementById('sel-b2').value;
-      const sideA = selectedFormat === '2v2' ? [a1, a2] : [a1];
-      const sideB = selectedFormat === '2v2' ? [b1, b2] : [b1];
-      const all = [...sideA, ...sideB];
+      function renderAll() {
+        enforceParticipantMode();
+        const code = state.roundCode || 'LP01';
+        setText('header-round-code', code);
+        setText('banner-round-code', code);
+        setText('form-round-code', code);
+        const bets = Array.isArray(state.sideBets) ? state.sideBets : [];
+        setText('header-bet-count', bets.length);
+        setText('bets-status-pill', `${bets.length} active`);
 
-      if (new Set(all).size !== all.length) {
-        errBox.textContent = 'Each slot must be a unique player.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      const newMatch = {
-        id: `m_${Date.now()}`,
-        format: selectedFormat,
-        amountPerHole: clampAmount(document.getElementById('bet-amount-input').value),
-        note: document.getElementById('bet-note-input').value.trim(),
-        sideA,
-        sideB,
-        presses: [],
-        pendingPress: null,
-        lastDeclinedNote: '',
-        manualOverride: false,
-        overrideScores: {},
-        createdAt: Date.now()
-      };
-
-      matches.unshift(newMatch);
-      expandedMatches.add(newMatch.id);
-      document.getElementById('bet-note-input').value = '';
-      await persistSideBets();
-      activeTab = 'matches';
-      renderTabs();
-      renderAll();
-      showToast('Side bet created & shared!', 'success');
-    });
-
-    // Delegated clicks on Matches List
-    document.getElementById('matches-list').addEventListener('click', async (e) => {
-      const toggleBtn = e.target.closest('[data-toggle-expand]');
-      if (toggleBtn) {
-        const id = toggleBtn.dataset.toggleExpand;
-        if (expandedMatches.has(id)) expandedMatches.delete(id);
-        else expandedMatches.add(id);
-        renderMatches();
-        return;
-      }
-
-      const shareBtn = e.target.closest('[data-share-match]');
-      if (shareBtn) {
-        copyText(buildMatchShareUrl(shareBtn.dataset.shareMatch), 'Match link copied!');
-        return;
-      }
-
-      const openPress = e.target.closest('[data-open-press]');
-      if (openPress) {
-        const match = matches.find(m => m.id === openPress.dataset.openPress);
-        if (!match) return;
-        pressTargetMatchId = match.id;
-        pressRequestingSide = 'A';
-        document.getElementById('press-side-btn-a').textContent = `A: ${sideLabel(match.sideA)}`;
-        document.getElementById('press-side-btn-b').textContent = `B: ${sideLabel(match.sideB)}`;
-        updatePressSideButtons();
-        let nextHole = 1;
-        for (let h = 0; h < 18; h++) {
-          if (!evaluateHole(match, h).winner) { nextHole = h + 1; break; }
+        const backLink = document.getElementById('btn-back-scorecard');
+        if (backLink) {
+          const q = new URLSearchParams({ round: code });
+          if (ui.participantMode) {
+            q.set('join', '1');
+            if (ui.participantTeamId) q.set('team', ui.participantTeamId);
+          }
+          backLink.href = `index.html?${q.toString()}`;
         }
-        document.getElementById('press-start-hole').innerHTML = PAR.map((_, i) =>
-          `<option value="${i + 1}" ${i + 1 === nextHole ? 'selected' : ''}>Hole ${i + 1}</option>`
-        ).join('');
-        document.getElementById('press-amount').value = match.amountPerHole;
-        document.getElementById('modal-press').classList.remove('hidden');
-        return;
+
+        const finalized = !!state.roundFinalized;
+        const locked = !finalized && !!(state.roundLocked || (state.teams && state.teams.length > 0));
+
+        const finBadge = document.getElementById('round-finalized-badge');
+        const lockBadge = document.getElementById('round-locked-badge');
+        const finBtn = document.getElementById('btn-finalize-bets');
+        const reopenBtn = document.getElementById('btn-reopen-bets');
+        const lockText = document.getElementById('banner-lock-text');
+        const adminNote = document.getElementById('admin-finalized-note');
+        const createCard = document.getElementById('create-bet-card');
+
+        if (finBadge) finBadge.classList.toggle('hidden', !finalized);
+        if (lockBadge) lockBadge.classList.toggle('hidden', !locked);
+        if (finBtn) finBtn.classList.toggle('hidden', finalized || ui.participantMode);
+        if (reopenBtn) reopenBtn.classList.toggle('hidden', !finalized || ui.participantMode);
+        if (adminNote) adminNote.classList.toggle('hidden', !finalized || ui.participantMode);
+        if (createCard) createCard.classList.toggle('opacity-60', finalized);
+
+        if (lockText) {
+          if (finalized) {
+            lockText.textContent = ui.participantMode
+              ? 'Round finalized — locked for participants.'
+              : 'Round finalized — locked unless an admin reopens it.';
+          } else if (locked) {
+            lockText.textContent = 'Round in play — live side bets & presses active.';
+          } else {
+            lockText.textContent = 'Active round — ready for side bets.';
+          }
+        }
+
+        populateSideSelects();
+        renderSettlementSummary();
+
+        const listEl = document.getElementById('bets-list-container');
+        if (!listEl) return;
+
+        if (!bets.length) {
+          listEl.innerHTML = `<div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-400 text-sm font-medium">No side bets created for Round ${escapeHtml(code)} yet.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = bets.map(b => {
+          const presses = Array.isArray(b.presses) ? b.presses : [];
+          const pressHtml = presses.map((pr, idx) => {
+            const badgeClass = pr.status === 'accepted'
+              ? 'bg-emerald-100 text-emerald-900'
+              : pr.status === 'declined'
+                ? 'bg-rose-100 text-rose-800'
+                : 'bg-amber-100 text-amber-900';
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="font-bold text-slate-800">
+                    Press #${idx + 1} ($${escapeHtml(pr.amount)}) —
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${badgeClass}">${escapeHtml(pr.status)}</span>
+                  </div>
+                  ${(!finalized && pr.status === 'pending') ? `
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-action="press-respond" data-bet="${escapeHtml(b.id)}" data-press="${escapeHtml(pr.id)}" data-status="accepted"
+                        class="px-2.5 py-1 rounded-lg bg-golf-green text-white font-extrabold cursor-pointer">Accept</button>
+                      <button type="button" data-action="press-respond" data-bet="${escapeHtml(b.id)}" data-press="${escapeHtml(pr.id)}" data-status="declined"
+                        class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 font-extrabold cursor-pointer">Decline</button>
+                    </div>
+                  ` : ''}
+                </div>
+                ${(!finalized && pr.status === 'accepted') ? `
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] font-bold text-slate-400">Press Result:</span>
+                    <button type="button" data-action="press-winner" data-bet="${escapeHtml(b.id)}" data-press="${escapeHtml(pr.id)}" data-winner="A"
+                      class="px-2 py-0.5 rounded text-[10px] font-extrabold border cursor-pointer ${pr.winner === 'A' ? 'bg-golf-green text-white border-emerald-900' : 'bg-white text-slate-700 border-slate-300'}">${escapeHtml(b.sideA)}</button>
+                    <button type="button" data-action="press-winner" data-bet="${escapeHtml(b.id)}" data-press="${escapeHtml(pr.id)}" data-winner="B"
+                      class="px-2 py-0.5 rounded text-[10px] font-extrabold border cursor-pointer ${pr.winner === 'B' ? 'bg-golf-green text-white border-emerald-900' : 'bg-white text-slate-700 border-slate-300'}">${escapeHtml(b.sideB)}</button>
+                    <button type="button" data-action="press-winner" data-bet="${escapeHtml(b.id)}" data-press="${escapeHtml(pr.id)}" data-winner="push"
+                      class="px-2 py-0.5 rounded text-[10px] font-extrabold border cursor-pointer ${pr.winner === 'push' ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}">Push</button>
+                  </div>
+                ` : (pr.status === 'accepted' && pr.winner ? `<div class="text-[10px] font-extrabold text-golf-green">Press Result: ${pr.winner === 'push' ? 'Push' : `${escapeHtml(pr.winner === 'A' ? b.sideA : b.sideB)} Won`}</div>` : '')}
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(b.title)}</div>
+                  <div class="text-xs font-bold text-slate-500">${escapeHtml(b.sideA)} vs ${escapeHtml(b.sideB)} &bull; <span class="text-golf-green font-black">$${escapeHtml(b.amount)}</span></div>
+                </div>
+                <div class="flex items-center gap-2">
+                  ${!finalized ? `
+                    <button type="button" data-action="add-press" data-id="${escapeHtml(b.id)}"
+                      class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">+ Press</button>
+                    <button type="button" data-action="delete-bet" data-id="${escapeHtml(b.id)}"
+                      class="admin-only-control px-2.5 py-1.5 rounded-xl text-rose-600 hover:bg-rose-50 text-xs font-bold cursor-pointer">Delete</button>
+                  ` : ''}
+                </div>
+              </div>
+
+              ${!finalized ? `
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                  <span class="text-[11px] font-bold text-slate-400 mr-1">Result:</span>
+                  <button type="button" data-action="bet-winner" data-bet="${escapeHtml(b.id)}" data-winner="A"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ${b.winner === 'A' ? 'bg-golf-green text-white border-emerald-900' : 'bg-white text-slate-700 border-slate-300'}">${escapeHtml(b.sideA)} Won</button>
+                  <button type="button" data-action="bet-winner" data-bet="${escapeHtml(b.id)}" data-winner="B"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ${b.winner === 'B' ? 'bg-golf-green text-white border-emerald-900' : 'bg-white text-slate-700 border-slate-300'}">${escapeHtml(b.sideB)} Won</button>
+                  <button type="button" data-action="bet-winner" data-bet="${escapeHtml(b.id)}" data-winner="push"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ${b.winner === 'push' ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}">Push</button>
+                </div>
+              ` : (b.winner ? `<div class="text-[11px] font-extrabold text-golf-green">Result: ${b.winner === 'push' ? 'Push' : `${escapeHtml(b.winner === 'A' ? b.sideA : b.sideB)} Won`}</div>` : '')}
+
+              ${presses.length ? `<div class="space-y-1.5">${pressHtml}</div>` : ''}
+            </div>
+          `;
+        }).join('');
       }
 
-      const acceptBtn = e.target.closest('[data-accept-press]');
-      if (acceptBtn) {
-        const match = matches.find(m => m.id === acceptBtn.dataset.acceptPress);
-        if (!match || !match.pendingPress) return;
-        if (!match.presses) match.presses = [];
-        match.presses.push({
-          id: `pr_${Date.now()}`,
-          startHole: match.pendingPress.startHole,
-          amountPerHole: match.pendingPress.amountPerHole,
-          requestedBy: match.pendingPress.requestedBy
-        });
-        match.pendingPress = null;
-        match.lastDeclinedNote = '';
-        await persistSideBets();
-        renderAll();
-        showToast('Press accepted & now live!', 'success');
-        return;
-      }
+      document.addEventListener('click', (e) => {
+        const target = e.target && e.target.closest ? e.target : null;
+        if (!target) return;
 
-      const declineBtn = e.target.closest('[data-decline-press]');
-      if (declineBtn) {
-        const match = matches.find(m => m.id === declineBtn.dataset.declinePress);
-        if (!match || !match.pendingPress) return;
-        const hole = match.pendingPress.startHole;
-        match.pendingPress = null;
-        match.lastDeclinedNote = `Press request for Hole ${hole} was declined.`;
-        await persistSideBets();
-        renderAll();
-        showToast('Press declined');
-        return;
-      }
-
-      const delPress = e.target.closest('[data-del-press-id]');
-      if (delPress) {
-        const match = matches.find(m => m.id === delPress.dataset.delPressMatch);
-        if (!match) return;
-        match.presses = (match.presses || []).filter(p => p.id !== delPress.dataset.delPressId);
-        await persistSideBets();
-        renderAll();
-        showToast('Press removed');
-        return;
-      }
-
-      const delMatch = e.target.closest('[data-delete-match]');
-      if (delMatch) {
-        const id = delMatch.dataset.deleteMatch;
-        matches = matches.filter(m => m.id !== id);
-        expandedMatches.delete(id);
-        await persistSideBets();
-        renderAll();
-        showToast('Match deleted');
-        return;
-      }
-
-      const stepBtn = e.target.closest('[data-step-match]');
-      if (stepBtn) {
-        const mid = stepBtn.dataset.stepMatch;
-        const pid = stepBtn.dataset.stepPlayer;
-        const hi = Number(stepBtn.dataset.stepHole);
-        const delta = Number(stepBtn.dataset.stepDelta);
-        const match = matches.find(m => m.id === mid);
-        if (!match) return;
-        const cur = getGrossScore(match, pid, hi).gross;
-        const next = cur === null ? PAR[hi] : cur + delta;
-        setScoreValue(mid, pid, hi, next);
-      }
-    });
-
-    // Delegated changes inside Matches List
-    document.getElementById('matches-list').addEventListener('change', async (e) => {
-      if (e.target.classList.contains('toggle-override')) {
-        const match = matches.find(m => m.id === e.target.dataset.matchId);
-        if (!match) return;
-        match.manualOverride = e.target.checked;
-        await persistSideBets();
-        renderMatches();
-        return;
-      }
-
-      if (e.target.classList.contains('score-input')) {
-        setScoreValue(
-          e.target.dataset.scoreMatch,
-          e.target.dataset.scorePlayer,
-          Number(e.target.dataset.scoreHole),
-          e.target.value
-        );
-      }
-    });
-
-    // Press Request Modal Controls
-    function updatePressSideButtons() {
-      document.getElementById('press-side-btn-a').className = pressRequestingSide === 'A'
-        ? 'press-side-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold truncate border-golf-green bg-emerald-50 text-golf-green cursor-pointer'
-        : 'press-side-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold truncate border-slate-200 bg-white text-slate-600 cursor-pointer';
-      document.getElementById('press-side-btn-b').className = pressRequestingSide === 'B'
-        ? 'press-side-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold truncate border-amber-500 bg-amber-50 text-amber-900 cursor-pointer'
-        : 'press-side-btn py-2.5 px-2 rounded-xl border-2 text-xs font-extrabold truncate border-slate-200 bg-white text-slate-600 cursor-pointer';
-    }
-    document.querySelectorAll('.press-side-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        pressRequestingSide = b.dataset.pressSide;
-        updatePressSideButtons();
+        if (target.closest('#btn-create-bet')) {
+          createSideBet();
+          return;
+        }
+        if (target.closest('#btn-finalize-bets')) {
+          finalizeRoundFromBets();
+          return;
+        }
+        if (target.closest('#btn-reopen-bets')) {
+          reopenRoundFromBets();
+          return;
+        }
+        const pressBtn = target.closest('[data-action="add-press"]');
+        if (pressBtn) {
+          addPress(pressBtn.dataset.id);
+          return;
+        }
+        const respBtn = target.closest('[data-action="press-respond"]');
+        if (respBtn) {
+          respondPress(respBtn.dataset.bet, respBtn.dataset.press, respBtn.dataset.status);
+          return;
+        }
+        const betWinBtn = target.closest('[data-action="bet-winner"]');
+        if (betWinBtn) {
+          setBetWinner(betWinBtn.dataset.bet, betWinBtn.dataset.winner);
+          return;
+        }
+        const pressWinBtn = target.closest('[data-action="press-winner"]');
+        if (pressWinBtn) {
+          setPressWinner(pressWinBtn.dataset.bet, pressWinBtn.dataset.press, pressWinBtn.dataset.winner);
+          return;
+        }
+        const delBtn = target.closest('[data-action="delete-bet"]');
+        if (delBtn) {
+          deleteBet(delBtn.dataset.id);
+        }
       });
-    });
-    document.getElementById('btn-close-press').addEventListener('click', () => {
-      document.getElementById('modal-press').classList.add('hidden');
-    });
-    document.getElementById('btn-submit-press').addEventListener('click', async () => {
-      const match = matches.find(m => m.id === pressTargetMatchId);
-      if (!match) return;
-      const startHole = Number(document.getElementById('press-start-hole').value) || 1;
-      const amountPerHole = clampAmount(document.getElementById('press-amount').value);
-      match.pendingPress = {
-        requestedBy: pressRequestingSide,
-        startHole,
-        amountPerHole,
-        createdAt: Date.now()
+
+      function init() {
+        loadInitialRound();
+        enforceParticipantMode();
+        renderAll();
+        if (typeof window.setCloudRoundId === 'function') {
+          window.setCloudRoundId(state.roundCode);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+
+  <!-- Live Firebase Firestore Sync (projectId: lone-palm-golf) -->
+  <script type="module">
+    try {
+      const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js");
+      const { getFirestore, doc, getDoc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js");
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDFWakZalmRqEVmQdDyj2ssPcSkB9C_gqg",
+        authDomain: "lone-palm-golf.firebaseapp.com",
+        projectId: "lone-palm-golf",
+        storageBucket: "lone-palm-golf.firebasestorage.app",
+        messagingSenderId: "337673708722",
+        appId: "1:337673708722:web:2c37437b88cb1d1f2c95ab",
+        measurementId: "G-1N4RC7LDRJ"
       };
-      match.lastDeclinedNote = '';
-      document.getElementById('modal-press').classList.add('hidden');
-      await persistSideBets();
-      renderAll();
-      showToast('Press request sent — awaiting acceptance', 'success');
-    });
 
-    // Copy Settle Up summary
-    document.getElementById('btn-copy-settlement').addEventListener('click', () => {
-      const { lines } = computeSettlement();
-      const title = mode === 'round' ? `Round ${roundCode}` : soloId;
-      const text = lines.length
-        ? `Lone Palm Side Bets (${title})\n` + lines.map(l => `${l.fromName} owes ${l.toName} $${l.amount}`).join('\n')
-        : `Lone Palm Side Bets (${title})\nAll matches are square ($0 owed).`;
-      copyText(text, 'Settlement summary copied!');
-    });
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
 
-    // Boot
-    connectSession();
+      const params = new URLSearchParams(window.location.search);
+      let currentRoundId = ((params.get("round") || "LP01").trim() || "LP01").toUpperCase();
+      let roundRef = doc(db, "rounds", currentRoundId);
+      let unsubscribeRound = null;
+      let isRemoteUpdate = false;
+
+      async function subscribeToRound(roundId) {
+        const targetId = (String(roundId || "LP01").trim() || "LP01").toUpperCase();
+        if (unsubscribeRound) {
+          try { unsubscribeRound(); } catch (e) {}
+          unsubscribeRound = null;
+        }
+        currentRoundId = targetId;
+        roundRef = doc(db, "rounds", currentRoundId);
+
+        try {
+          const snap = await getDoc(roundRef);
+          if (snap.exists() && typeof window.applyRemoteRoundData === "function") {
+            isRemoteUpdate = true;
+            window.applyRemoteRoundData(Object.assign({ roundCode: currentRoundId }, snap.data(), { roundCode: currentRoundId }));
+            isRemoteUpdate = false;
+          }
+        } catch (err) {}
+
+        unsubscribeRound = onSnapshot(roundRef, (snap) => {
+          if (snap.exists() && typeof window.applyRemoteRoundData === "function") {
+            isRemoteUpdate = true;
+            window.applyRemoteRoundData(Object.assign({ roundCode: currentRoundId }, snap.data(), { roundCode: currentRoundId }));
+            isRemoteUpdate = false;
+          }
+        }, () => {});
+      }
+
+      window.setCloudRoundId = (newRoundId) => {
+        const targetId = String(newRoundId || "").trim().toUpperCase();
+        if (!targetId) return;
+        subscribeToRound(targetId);
+      };
+
+      window.syncRoundToCloud = async (roundData) => {
+        if (isRemoteUpdate) return;
+        const targetId = (String(roundData?.roundCode || currentRoundId || "LP01").trim() || "LP01").toUpperCase();
+        if (targetId !== currentRoundId) {
+          await subscribeToRound(targetId);
+        }
+        try {
+          await setDoc(roundRef, Object.assign({}, roundData, { roundCode: targetId }), { merge: true });
+        } catch (err) {}
+      };
+
+      subscribeToRound(currentRoundId);
+    } catch (err) {}
   </script>
 </body>
 </html>
