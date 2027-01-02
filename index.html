@@ -230,7 +230,7 @@
           <p id="finalize-status-desc" class="text-xs text-slate-500 mt-0.5">Finalizing locks round scores and prevents this round from carrying forward as an active unfinalized round.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-finalize-round" type="button" class="px-5 py-2.5 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs sm:text-sm font-black shadow-sm transition cursor-pointer">
+          <button id="btn-finalize-round" type="button" class="admin-only-control px-5 py-2.5 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs sm:text-sm font-black shadow-sm transition cursor-pointer">
             ✓ Finalize Round
           </button>
           <button id="btn-reopen-round" type="button" class="hidden admin-only-control px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-extrabold transition cursor-pointer">
@@ -295,7 +295,7 @@
             <span>Skins Carryover</span>
           </label>
         </div>
-        <button id="btn-finalize-round-payouts" type="button" class="px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer">
+        <button id="btn-finalize-round-payouts" type="button" class="admin-only-control px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer">
           ✓ Finalize Round
         </button>
       </div>
@@ -1708,17 +1708,22 @@
           if (finPayoutsBtn) {
             finPayoutsBtn.textContent = '✓ Finalized';
             finPayoutsBtn.disabled = true;
-            finPayoutsBtn.className = 'px-4 py-2 rounded-xl bg-emerald-100 text-golf-green border border-emerald-300 text-xs font-black cursor-default';
+            finPayoutsBtn.className = 'admin-only-control px-4 py-2 rounded-xl bg-emerald-100 text-golf-green border border-emerald-300 text-xs font-black cursor-default';
           }
           if (reopenBtn) reopenBtn.classList.toggle('hidden', ui.participantMode);
         } else {
-          if (finTitle) finTitle.textContent = 'Ready to Wrap Up the Round?';
-          if (finDesc) finDesc.textContent = 'Finalizing locks round scores and prevents this round from carrying forward as an active unfinalized round.';
-          if (finBtn) finBtn.classList.remove('hidden');
+          if (finTitle) finTitle.textContent = ui.participantMode ? 'Round In Progress' : 'Ready to Wrap Up the Round?';
+          if (finDesc) {
+            finDesc.textContent = ui.participantMode
+              ? 'Only an admin can finalize this round once all scores are in.'
+              : 'Finalizing locks round scores and prevents this round from carrying forward as an active unfinalized round.';
+          }
+          if (finBtn) finBtn.classList.toggle('hidden', ui.participantMode);
           if (finPayoutsBtn) {
             finPayoutsBtn.textContent = '✓ Finalize Round';
             finPayoutsBtn.disabled = false;
-            finPayoutsBtn.className = 'px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer';
+            finPayoutsBtn.className = 'admin-only-control px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer';
+            finPayoutsBtn.classList.toggle('hidden', ui.participantMode);
           }
           if (reopenBtn) reopenBtn.classList.add('hidden');
         }
@@ -2422,12 +2427,20 @@
       }
 
       function openFinalizeModal() {
+        if (ui.participantMode) {
+          showToast('Admin access required to finalize a round.', 'error');
+          return;
+        }
         setText('finalize-modal-code', state.roundCode);
         const modal = document.getElementById('modal-finalize-confirm');
         if (modal) modal.classList.remove('hidden');
       }
 
       function finalizeRound() {
+        if (ui.participantMode) {
+          showToast('Admin access required to finalize a round.', 'error');
+          return;
+        }
         state.roundFinalized = true;
         state.roundLocked = true;
         state.manualUnlock = false;
