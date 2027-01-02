@@ -57,9 +57,10 @@
           ⛳
         </div>
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-sm sm:text-lg font-extrabold tracking-tight truncate">Weekend Golf Game Manager</h1>
             <span id="participant-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">Team View</span>
+            <span id="round-finalized-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">✓ Finalized</span>
             <span id="round-locked-badge" class="hidden px-2 py-0.5 rounded-full bg-emerald-800 border border-emerald-400/50 text-emerald-100 text-[10px] font-extrabold uppercase tracking-wider">🔒 In Play</span>
           </div>
           <p class="text-[11px] text-emerald-100/90 font-medium truncate">
@@ -117,7 +118,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Active Round Roster</h2>
-            <p class="text-xs text-slate-500">Direct Handicap Mode &bull; Positive handicaps subtract strokes on hardest holes (lowest SI); negative/plus handicaps add strokes on easiest holes (highest SI).</p>
+            <p class="text-xs text-slate-500">Direct Handicap Mode &bull; Switch tees before teeing off (prompts for new tee handicap) &bull; Positive handicaps subtract strokes on hardest holes (lowest SI); negative/plus handicaps add strokes on easiest holes (highest SI).</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-open-master-picker" type="button" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-golf-green border border-emerald-200 text-xs font-extrabold transition cursor-pointer">
@@ -166,7 +167,7 @@
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Team Generator &amp; SMS Links</h2>
-          <p class="text-xs text-slate-500">Teams named after the lowest handicap player &bull; Honors mutual Pair With requests &bull; Mixed sizes support Post-Round Blind Draw.</p>
+          <p class="text-xs text-slate-500">Teams are equalized to the same player count first (via blind draw if needed), then the global Count sets how many scores count per hole.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <label class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
@@ -178,6 +179,12 @@
               <option value="4">4</option>
               <option value="5">5</option>
               <option value="6">6</option>
+            </select>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl border border-slate-200">
+            <span>Count:</span>
+            <select id="global-count-select" class="bg-white border border-slate-300 rounded-lg px-2 py-0.5 text-xs font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="1">1</option>
             </select>
           </label>
           <button id="btn-gen-random" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
@@ -215,6 +222,22 @@
       </div>
 
       <div id="scorecard-container"></div>
+
+      <!-- End-of-Round Finalize Bar -->
+      <div id="scorecard-finalize-bar" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="finalize-status-title" class="text-sm sm:text-base font-extrabold text-slate-900">Ready to Wrap Up the Round?</h3>
+          <p id="finalize-status-desc" class="text-xs text-slate-500 mt-0.5">Finalizing locks round scores and prevents this round from carrying forward as an active unfinalized round.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-finalize-round" type="button" class="px-5 py-2.5 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs sm:text-sm font-black shadow-sm transition cursor-pointer">
+            ✓ Finalize Round
+          </button>
+          <button id="btn-reopen-round" type="button" class="hidden admin-only-control px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs sm:text-sm font-extrabold transition cursor-pointer">
+            Reopen Round
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: LIVE & PAYOUTS -->
@@ -249,7 +272,7 @@
       <div id="blind-draw-reveal-card" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id="blind-draw-card-title" class="text-sm font-extrabold text-amber-900">Post-Round Blind Draw Pending</h3>
-          <p id="blind-draw-card-desc" class="text-xs text-amber-800 mt-0.5">Mixed team sizes detected. Reveal the random draw anytime to finalize net payouts.</p>
+          <p id="blind-draw-card-desc" class="text-xs text-amber-800 mt-0.5">Unequal team sizes detected. Reveal the random draw to equalize active players per team.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button id="btn-reveal-blind-draw" type="button" class="admin-only-control px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
@@ -261,15 +284,20 @@
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-wrap items-center gap-4 text-xs font-bold text-slate-700">
-        <label class="inline-flex items-center gap-2 cursor-pointer">
-          <input id="toggle-tie-split" type="checkbox" class="w-4 h-4 rounded accent-emerald-800" checked />
-          <span>Split Ties Evenly</span>
-        </label>
-        <label class="inline-flex items-center gap-2 cursor-pointer">
-          <input id="toggle-skins-carry" type="checkbox" class="w-4 h-4 rounded accent-emerald-800" />
-          <span>Skins Carryover</span>
-        </label>
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-bold text-slate-700">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="toggle-tie-split" type="checkbox" class="w-4 h-4 rounded accent-emerald-800" checked />
+            <span>Split Ties Evenly</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="toggle-skins-carry" type="checkbox" class="w-4 h-4 rounded accent-emerald-800" />
+            <span>Skins Carryover</span>
+          </label>
+        </div>
+        <button id="btn-finalize-round-payouts" type="button" class="px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer">
+          ✓ Finalize Round
+        </button>
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
@@ -449,7 +477,7 @@
   <div id="modal-tee-change" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-200 bg-emerald-50">
-        <h3 class="text-base font-extrabold text-golf-green">Tee Box Changed</h3>
+        <h3 class="text-base font-extrabold text-golf-green">Change Tee Before Tee Off</h3>
         <p id="tee-change-desc" class="text-xs text-slate-600 mt-0.5"></p>
       </div>
       <div class="p-5 space-y-4">
@@ -491,6 +519,19 @@
       <div class="p-5 flex justify-end gap-2">
         <button type="button" data-close-modal="modal-new-game-confirm" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer">Cancel</button>
         <button id="btn-confirm-new-game" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold cursor-pointer">Start New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-finalize-confirm" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-emerald-200 bg-emerald-50">
+        <h3 class="text-base font-extrabold text-golf-green">Finalize This Round?</h3>
+        <p class="text-xs text-slate-600 mt-0.5">This locks score editing for Round <span id="finalize-modal-code" class="font-bold text-slate-900"></span> and marks it completed so it won't carry forward as an active unfinalized round.</p>
+      </div>
+      <div class="p-5 flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-finalize-confirm" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer">Cancel</button>
+        <button id="btn-confirm-finalize-round" type="button" class="px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-sm font-black cursor-pointer">Yes, Finalize</button>
       </div>
     </div>
   </div>
@@ -587,25 +628,31 @@
       };
 
       const STORAGE_KEY = 'lone_palm_golf_manager_v1';
+      const ROUND_CACHE_PREFIX = 'lone_palm_round_cache_';
+
+      function getDefaultRoundFields(roundCode) {
+        return {
+          roundCode: roundCode || 'LP01',
+          roundLocked: false,
+          roundFinalized: false,
+          manualUnlock: false,
+          scoresToCount: null,
+          players: [],
+          teams: [],
+          scores: {},
+          pitchers: [],
+          blindDrawRevealed: false,
+          tieSplit: true,
+          skinsCarry: false,
+          smsSent: {},
+          birdieBoxShown: {}
+        };
+      }
 
       // ============================================================
       // 2. CLEAN IN-MEMORY STATE
       // ============================================================
-      let state = {
-        roundCode: 'LP01',
-        roundLocked: false,
-        manualUnlock: false,
-        masterPool: [],
-        players: [],
-        teams: [],
-        scores: {},
-        pitchers: [],
-        blindDrawRevealed: false,
-        tieSplit: true,
-        skinsCarry: false,
-        smsSent: {},
-        birdieBoxShown: {}
-      };
+      let state = Object.assign({ masterPool: [] }, getDefaultRoundFields('LP01'));
 
       let ui = {
         activeTab: 'roster',
@@ -622,7 +669,7 @@
       };
 
       // ============================================================
-      // 3. SAFE HELPERS & PERSISTENCE
+      // 3. SAFE HELPERS & STRICT ROUND-ISOLATED PERSISTENCE
       // ============================================================
       function setText(id, val) {
         const el = document.getElementById(id);
@@ -701,11 +748,16 @@
       }
 
       function isRoundActivelyLocked() {
+        if (state.roundFinalized) return true;
         if (state.manualUnlock) return false;
         return !!(state.roundLocked || state.teams.length > 0 || hasAnyScoresEntered());
       }
 
       function updateLockFlag() {
+        if (state.roundFinalized) {
+          state.roundLocked = true;
+          return;
+        }
         if (state.manualUnlock) {
           state.roundLocked = false;
           return;
@@ -715,25 +767,96 @@
         }
       }
 
-      function mergeScoresPerPlayer(localScores, remoteScores) {
-        const merged = Object.assign({}, localScores || {});
-        if (!remoteScores || typeof remoteScores !== 'object') return merged;
-        Object.keys(remoteScores).forEach(pid => {
-          const rArr = Array.isArray(remoteScores[pid]) ? remoteScores[pid] : null;
-          if (!rArr) return;
-          const lArr = Array.isArray(merged[pid]) ? merged[pid] : Array(18).fill(null);
-          merged[pid] = Array.from({ length: 18 }, (_, i) => {
-            const rv = rArr[i];
-            const lv = lArr[i];
-            if (rv !== null && rv !== undefined && rv !== '') return rv;
-            return (lv !== null && lv !== undefined && lv !== '') ? lv : null;
+      function canEditTeamScores(teamId) {
+        if (state.roundFinalized) return false;
+        if (!ui.participantMode) return true;
+        if (!ui.participantTeamId) return true;
+        return teamId === ui.participantTeamId;
+      }
+
+      function isRoundStartedForPlayer(playerId) {
+        if (state.roundFinalized) return true;
+        const arr = state.scores && state.scores[playerId];
+        if (!Array.isArray(arr)) return false;
+        return arr.some(v => v !== null && v !== undefined && v !== '');
+      }
+
+      function sanitizeRoundPayload(raw, roundCode) {
+        const defaults = getDefaultRoundFields(roundCode || raw?.roundCode || 'LP01');
+        const src = (raw && typeof raw === 'object') ? raw : {};
+        const players = Array.isArray(src.players) ? src.players : [];
+        const validIds = new Set(players.map(p => p && p.id).filter(Boolean));
+        const rawScores = (src.scores && typeof src.scores === 'object') ? src.scores : {};
+        const cleanScores = {};
+        Object.keys(rawScores).forEach(pid => {
+          if (validIds.size > 0 && !validIds.has(pid)) return;
+          const arr = Array.isArray(rawScores[pid]) ? rawScores[pid] : [];
+          cleanScores[pid] = Array.from({ length: 18 }, (_, i) => {
+            const v = arr[i];
+            if (v === null || v === undefined || v === '') return null;
+            const num = Number(v);
+            return isNaN(num) ? null : num;
           });
         });
-        return merged;
+
+        const teams = (Array.isArray(src.teams) ? src.teams : []).map((t, idx) => {
+          const memberIds = Array.isArray(t.memberIds) ? t.memberIds.filter(id => validIds.size === 0 || validIds.has(id)) : [];
+          return Object.assign({}, t, {
+            id: t.id || `t${idx + 1}`,
+            memberIds,
+            blindDrawIds: Array.isArray(t.blindDrawIds) ? t.blindDrawIds : []
+          });
+        });
+
+        const parsedCount = (src.scoresToCount !== undefined && src.scoresToCount !== null)
+          ? parseInt(src.scoresToCount, 10)
+          : null;
+
+        return Object.assign(defaults, {
+          roundCode: roundCode || src.roundCode || defaults.roundCode,
+          roundLocked: !!src.roundLocked || !!src.roundFinalized,
+          roundFinalized: !!src.roundFinalized,
+          manualUnlock: src.roundFinalized ? false : !!src.manualUnlock,
+          scoresToCount: (parsedCount !== null && !isNaN(parsedCount)) ? parsedCount : null,
+          players,
+          teams,
+          scores: cleanScores,
+          pitchers: Array.isArray(src.pitchers) ? src.pitchers : [],
+          blindDrawRevealed: !!src.blindDrawRevealed,
+          tieSplit: src.tieSplit !== undefined ? !!src.tieSplit : true,
+          skinsCarry: !!src.skinsCarry,
+          smsSent: (src.smsSent && typeof src.smsSent === 'object') ? src.smsSent : {},
+          birdieBoxShown: (src.birdieBoxShown && typeof src.birdieBoxShown === 'object') ? src.birdieBoxShown : {}
+        });
+      }
+
+      function readRoundCache(roundCode) {
+        if (!roundCode) return null;
+        try {
+          const raw = localStorage.getItem(`${ROUND_CACHE_PREFIX}${roundCode}`);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return null;
+          if (parsed.roundCode && parsed.roundCode !== roundCode) return null;
+          return sanitizeRoundPayload(parsed, roundCode);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function writeRoundCache(roundData) {
+        const code = roundData.roundCode || 'LP01';
+        const payload = sanitizeRoundPayload(roundData, code);
+        try {
+          localStorage.setItem(`${ROUND_CACHE_PREFIX}${code}`, JSON.stringify(payload));
+        } catch (err) {}
+        return payload;
       }
 
       function saveLocal() {
         updateLockFlag();
+        const cleanRound = writeRoundCache(state);
+        Object.assign(state, cleanRound);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {}
@@ -747,41 +870,57 @@
         } catch (err) {}
       }
 
-      function loadLocal() {
+      function loadLocal(targetRoundCode) {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return false;
-          const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object') return false;
-          state = Object.assign({
-            roundCode: 'LP01',
-            roundLocked: false,
-            manualUnlock: false,
-            masterPool: [],
-            players: [],
-            teams: [],
-            scores: {},
-            pitchers: [],
-            blindDrawRevealed: false,
-            tieSplit: true,
-            skinsCarry: false,
-            smsSent: {},
-            birdieBoxShown: {}
-          }, parsed, {
-            roundLocked: !!parsed.roundLocked,
-            manualUnlock: !!parsed.manualUnlock,
-            masterPool: Array.isArray(parsed.masterPool) ? parsed.masterPool : [],
-            players: Array.isArray(parsed.players) ? parsed.players : [],
-            teams: Array.isArray(parsed.teams) ? parsed.teams : [],
-            scores: (parsed.scores && typeof parsed.scores === 'object') ? parsed.scores : {},
-            pitchers: Array.isArray(parsed.pitchers) ? parsed.pitchers : [],
-            smsSent: (parsed.smsSent && typeof parsed.smsSent === 'object') ? parsed.smsSent : {},
-            birdieBoxShown: (parsed.birdieBoxShown && typeof parsed.birdieBoxShown === 'object') ? parsed.birdieBoxShown : {}
-          });
+          let masterPool = [];
+          let baseRound = null;
+
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              masterPool = Array.isArray(parsed.masterPool) ? parsed.masterPool : [];
+              if (!targetRoundCode || parsed.roundCode === targetRoundCode) {
+                baseRound = parsed;
+              }
+            }
+          }
+
+          const code = targetRoundCode || baseRound?.roundCode || 'LP01';
+          const cachedRound = readRoundCache(code) || sanitizeRoundPayload(baseRound, code);
+
+          state = Object.assign({ masterPool }, cachedRound, { roundCode: code });
+          ui.seenPitcherIds.clear();
           state.pitchers.forEach(pt => { if (pt && pt.id) ui.seenPitcherIds.add(pt.id); });
           return true;
         } catch (err) {
           return false;
+        }
+      }
+
+      function prepareRoundSwitch(targetCode, options) {
+        const code = String(targetCode || '').trim().toUpperCase();
+        if (!code) return;
+        const opts = options || {};
+        const keepPool = Array.isArray(state.masterPool) ? state.masterPool.slice() : [];
+        const cached = readRoundCache(code);
+
+        state = Object.assign({ masterPool: keepPool }, cached || getDefaultRoundFields(code), {
+          roundCode: code
+        });
+
+        ui.seenPitcherIds.clear();
+        state.pitchers.forEach(pt => { if (pt && pt.id) ui.seenPitcherIds.add(pt.id); });
+        ui.activeHole = 0;
+        ui.activeTeamId = state.teams[0] ? state.teams[0].id : null;
+        ui.awaitingCloudRound = !opts.skipCloudFetch;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+
+        if (!opts.skipCloudFetch && typeof window.setCloudRoundId === 'function') {
+          window.setCloudRoundId(code);
         }
       }
 
@@ -796,60 +935,38 @@
       window.applyRemoteRoundData = function (remoteData) {
         try {
           if (!remoteData || typeof remoteData !== 'object') return;
+          const incomingCode = String(remoteData.roundCode || state.roundCode || 'LP01').trim().toUpperCase();
+          if (incomingCode !== String(state.roundCode || '').trim().toUpperCase()) {
+            return;
+          }
+
           ui.awaitingCloudRound = false;
-          const incomingRoundCode = remoteData.roundCode || state.roundCode || 'LP01';
           const mergedPool = (Array.isArray(remoteData.masterPool) && remoteData.masterPool.length)
             ? remoteData.masterPool
             : (Array.isArray(state.masterPool) ? state.masterPool : []);
-          const incomingPitchers = Array.isArray(remoteData.pitchers) ? remoteData.pitchers : [];
-          const mergedScores = mergeScoresPerPlayer(state.scores, remoteData.scores);
 
+          const cleanRemote = sanitizeRoundPayload(remoteData, incomingCode);
+          const incomingPitchers = cleanRemote.pitchers;
           const newlyAddedPitcher = incomingPitchers.find(pt => pt && pt.id && !ui.seenPitcherIds.has(pt.id));
           incomingPitchers.forEach(pt => { if (pt && pt.id) ui.seenPitcherIds.add(pt.id); });
 
-          const manualUnlock = typeof remoteData.manualUnlock === 'boolean'
-            ? remoteData.manualUnlock
-            : !!state.manualUnlock;
-          const roundLocked = manualUnlock
-            ? false
-            : !!(remoteData.roundLocked || state.roundLocked);
-
-          state = Object.assign({
-            roundCode: incomingRoundCode,
-            roundLocked: false,
-            manualUnlock: false,
-            masterPool: [],
-            players: [],
-            teams: [],
-            scores: {},
-            pitchers: [],
-            blindDrawRevealed: false,
-            tieSplit: true,
-            skinsCarry: false,
-            smsSent: {},
-            birdieBoxShown: {}
-          }, remoteData, {
-            roundCode: incomingRoundCode,
-            roundLocked,
-            manualUnlock,
-            masterPool: mergedPool,
-            players: Array.isArray(remoteData.players) ? remoteData.players : state.players,
-            teams: Array.isArray(remoteData.teams) ? remoteData.teams : state.teams,
-            scores: mergedScores,
-            pitchers: incomingPitchers
-          });
-
+          state = Object.assign({ masterPool: mergedPool }, cleanRemote, { roundCode: incomingCode });
           refreshAllTeamNames();
           enforceParticipantGuard();
 
           if (ui.participantMode && ui.participantTeamId) {
             const matched = getTeamById(ui.participantTeamId);
-            ui.activeTeamId = matched ? matched.id : (state.teams[0] ? state.teams[0].id : null);
-            if (matched) ui.participantTeamId = matched.id;
+            if (matched) {
+              ui.participantTeamId = matched.id;
+              if (!getTeamById(ui.activeTeamId)) ui.activeTeamId = matched.id;
+            } else if (!getTeamById(ui.activeTeamId)) {
+              ui.activeTeamId = state.teams[0] ? state.teams[0].id : null;
+            }
           } else if (!getTeamById(ui.activeTeamId)) {
             ui.activeTeamId = state.teams[0] ? state.teams[0].id : null;
           }
 
+          writeRoundCache(state);
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           } catch (err) {}
@@ -885,18 +1002,19 @@
             return;
           }
           const rounds = await window.fetchAllRoundsFromCloud();
-          if (!rounds || !rounds.length) {
-            listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">No active rounds found in the cloud yet.</div>`;
+          const activeOnly = (rounds || []).filter(r => !r.roundFinalized);
+          if (!activeOnly.length) {
+            listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">No active unfinalized rounds found in the cloud.</div>`;
             return;
           }
-          rounds.sort((a, b) => {
+          activeOnly.sort((a, b) => {
             const aCurrent = a.id === state.roundCode ? 1 : 0;
             const bCurrent = b.id === state.roundCode ? 1 : 0;
             if (aCurrent !== bCurrent) return bCurrent - aCurrent;
             return String(a.id).localeCompare(String(b.id));
           });
-          listEl.innerHTML = rounds.map(r => {
-            const code = r.roundCode || r.id;
+          listEl.innerHTML = activeOnly.map(r => {
+            const code = (r.roundCode || r.id).toUpperCase();
             const pCount = Array.isArray(r.players) ? r.players.length : 0;
             const tCount = Array.isArray(r.teams) ? r.teams.length : 0;
             const isCurrent = code === state.roundCode;
@@ -924,21 +1042,16 @@
       function switchToRound(code) {
         const target = String(code || '').trim().toUpperCase();
         if (!target) return;
-        state.roundCode = target;
-        ui.awaitingCloudRound = true;
-        ui.activeTeamId = null;
+        prepareRoundSwitch(target);
         syncParticipantUrl();
         const modal = document.getElementById('modal-active-rounds');
         if (modal) modal.classList.add('hidden');
-        if (typeof window.setCloudRoundId === 'function') {
-          window.setCloudRoundId(target);
-        }
         renderAll();
         showToast(`Switched to Round ${target}`, 'info');
       }
 
       // ============================================================
-      // 5. GOLF COURSE, HANDICAP & PAYOUT MATH
+      // 5. GOLF COURSE, EQUALIZED TEAM SLOTS, COUNT & PAYOUT MATH
       // ============================================================
       function fmtVsPar(val) {
         if (val === null || val === undefined || isNaN(val)) return '—';
@@ -980,13 +1093,17 @@
       }
 
       function hasAnyScoresEntered() {
+        const validIds = new Set(state.players.map(p => p.id));
         return Object.keys(state.scores || {}).some(pid =>
-          Array.isArray(state.scores[pid]) && state.scores[pid].some(v => v !== null && v !== undefined && v !== '')
+          validIds.has(pid) &&
+          Array.isArray(state.scores[pid]) &&
+          state.scores[pid].some(v => v !== null && v !== undefined && v !== '')
         );
       }
 
       function shouldHideNewGameButton() {
         if (ui.participantMode) return true;
+        if (state.roundFinalized) return false;
         if (!state.teams.length || !hasAnyScoresEntered()) return false;
         return !(ui.activeTab === 'scorecards' && ui.activeHole === 17);
       }
@@ -1044,25 +1161,51 @@
         return Math.max.apply(null, state.teams.map(t => (t.memberIds || []).length));
       }
 
-      function hasMixedTeamSizes() {
-        if (state.teams.length < 2) return false;
-        const sizes = state.teams.map(t => (t.memberIds || []).length);
-        return Math.max.apply(null, sizes) > Math.min.apply(null, sizes);
+      // Step 1: Equalize active scoring slots across all teams first
+      function getEqualizedTeamSize() {
+        if (!state.teams.length) return Math.max(1, state.players.length || 1);
+        const maxRostered = Math.max.apply(null, state.teams.map(t => (t.memberIds || []).length));
+        const evenSplit = Math.ceil(state.players.length / state.teams.length);
+        return Math.max(1, maxRostered, evenSplit);
+      }
+
+      function getDefaultCountForSize(size) {
+        const n = Math.max(0, Number(size) || 0);
+        if (n <= 1) return 1;
+        return n - 1;
+      }
+
+      // Step 2: Global count applies across all teams once sizes are equalized
+      function getGlobalCountRule() {
+        const equalSize = getEqualizedTeamSize();
+        const defaultCount = getDefaultCountForSize(equalSize);
+        const parsed = parseInt(state.scoresToCount, 10);
+        if (isNaN(parsed)) return defaultCount;
+        return Math.max(1, Math.min(equalSize, parsed));
       }
 
       function getTeamBlindNeeded(team) {
         if (!team) return 0;
-        const max = getMaxTeamSize();
-        return Math.max(0, max - ((team.memberIds || []).length));
+        const equalSize = getEqualizedTeamSize();
+        const needed = equalSize - ((team.memberIds || []).length);
+        return Math.max(0, needed);
+      }
+
+      function hasAnyTeamNeedingDraw() {
+        return state.teams.some(t => getTeamBlindNeeded(t) > 0);
+      }
+
+      function syncTeamDefaultCounts(forceReset) {
+        const equalSize = getEqualizedTeamSize();
+        if (forceReset || state.scoresToCount === null || state.scoresToCount === undefined) {
+          state.scoresToCount = getDefaultCountForSize(equalSize);
+        } else {
+          state.scoresToCount = Math.max(1, Math.min(equalSize, parseInt(state.scoresToCount, 10) || 1));
+        }
       }
 
       function getTeamCountRule(team) {
-        if (!team) return 1;
-        const count = (team.memberIds || []).length;
-        const max = getMaxTeamSize();
-        if (hasMixedTeamSizes()) return Math.min(4, Math.max(1, max));
-        if (count >= 5) return 4;
-        return Math.min(3, Math.max(1, count));
+        return getGlobalCountRule();
       }
 
       function computeTeamSizes(n, desiredCount) {
@@ -1262,7 +1405,9 @@
 
         state.teams = teams;
         refreshAllTeamNames();
+        syncTeamDefaultCounts(true);
         state.blindDrawRevealed = false;
+        state.roundFinalized = false;
         state.manualUnlock = false;
         state.roundLocked = true;
         if (!getTeamById(ui.activeTeamId)) {
@@ -1274,10 +1419,11 @@
       }
 
       function performBlindDraw() {
-        const max = getMaxTeamSize();
-        const largerTeams = state.teams.filter(t => t.memberIds.length === max);
+        const equalSize = getEqualizedTeamSize();
+        const fullTeams = state.teams.filter(t => t.memberIds.length >= equalSize);
         const candidatePool = [];
-        largerTeams.forEach(t => {
+        const sourceTeams = fullTeams.length ? fullTeams : state.teams;
+        sourceTeams.forEach(t => {
           t.memberIds.forEach(id => {
             if (!candidatePool.includes(id)) candidatePool.push(id);
           });
@@ -1310,6 +1456,7 @@
         });
 
         state.blindDrawRevealed = true;
+        syncTeamDefaultCounts(false);
         saveLocal();
         renderAll();
         showToast(announcements.length ? `Blind Draw Revealed — ${announcements.join(' | ')}` : 'Blind draw updated!', 'success');
@@ -1328,9 +1475,17 @@
       }
 
       function openPitcherModal() {
+        if (state.roundFinalized) {
+          showToast('This round is finalized. Reopen it first to log pitchers.', 'error');
+          return;
+        }
         const team = getTeamById(ui.activeTeamId);
         if (!team) {
           showToast('No active team selected.', 'error');
+          return;
+        }
+        if (!canEditTeamScores(team.id)) {
+          showToast('You can only log pitchers for your own team.', 'error');
           return;
         }
         const members = getTeamMembers(team, false);
@@ -1357,7 +1512,7 @@
       function recordPitcher(playerId) {
         const player = getPlayerById(playerId);
         const team = getTeamById(ui.activeTeamId) || state.teams.find(t => t.memberIds.includes(playerId));
-        if (!player || !team) return;
+        if (!player || !team || !canEditTeamScores(team.id)) return;
         const entry = {
           id: uid('pt'),
           playerId: player.id,
@@ -1528,17 +1683,51 @@
         const ngBtn = document.getElementById('btn-new-game');
         const unlockBtn = document.getElementById('btn-unlock-round');
         const lockBadge = document.getElementById('round-locked-badge');
-        const locked = isRoundActivelyLocked();
+        const finBadge = document.getElementById('round-finalized-badge');
+        const finalized = !!state.roundFinalized;
+        const locked = !finalized && isRoundActivelyLocked();
+
+        if (finBadge) finBadge.classList.toggle('hidden', !finalized);
         if (lockBadge) lockBadge.classList.toggle('hidden', !locked);
         if (unlockBtn) unlockBtn.classList.toggle('hidden', !locked || ui.participantMode);
-        if (!ngBtn) return;
-        const hide = shouldHideNewGameButton();
-        ngBtn.classList.toggle('hidden', hide);
+        if (ngBtn) {
+          const hide = shouldHideNewGameButton();
+          ngBtn.classList.toggle('hidden', hide);
+        }
+
+        const finTitle = document.getElementById('finalize-status-title');
+        const finDesc = document.getElementById('finalize-status-desc');
+        const finBtn = document.getElementById('btn-finalize-round');
+        const finPayoutsBtn = document.getElementById('btn-finalize-round-payouts');
+        const reopenBtn = document.getElementById('btn-reopen-round');
+
+        if (finalized) {
+          if (finTitle) finTitle.textContent = `Round ${state.roundCode} Is Finalized`;
+          if (finDesc) finDesc.textContent = 'Scores are locked and this round is marked completed so it will not carry forward as an active unfinalized round.';
+          if (finBtn) finBtn.classList.add('hidden');
+          if (finPayoutsBtn) {
+            finPayoutsBtn.textContent = '✓ Finalized';
+            finPayoutsBtn.disabled = true;
+            finPayoutsBtn.className = 'px-4 py-2 rounded-xl bg-emerald-100 text-golf-green border border-emerald-300 text-xs font-black cursor-default';
+          }
+          if (reopenBtn) reopenBtn.classList.toggle('hidden', ui.participantMode);
+        } else {
+          if (finTitle) finTitle.textContent = 'Ready to Wrap Up the Round?';
+          if (finDesc) finDesc.textContent = 'Finalizing locks round scores and prevents this round from carrying forward as an active unfinalized round.';
+          if (finBtn) finBtn.classList.remove('hidden');
+          if (finPayoutsBtn) {
+            finPayoutsBtn.textContent = '✓ Finalize Round';
+            finPayoutsBtn.disabled = false;
+            finPayoutsBtn.className = 'px-4 py-2 rounded-xl bg-golf-green hover-bg-golf-green text-white text-xs font-black shadow-sm transition cursor-pointer';
+          }
+          if (reopenBtn) reopenBtn.classList.add('hidden');
+        }
       }
 
       function renderAll() {
         try {
           enforceParticipantGuard();
+          syncTeamDefaultCounts(false);
           setText('header-round-code', state.roundCode);
           setText('header-player-count', state.players.length);
           const sbBtn = document.getElementById('btn-side-bets');
@@ -1589,6 +1778,7 @@
           return;
         }
         tbody.innerHTML = state.players.map((p, idx) => {
+          const teeLocked = isRoundStartedForPlayer(p.id);
           const pairOpts = `<option value="">— None —</option>` +
             state.players.filter(o => o.id !== p.id).map(o =>
               `<option value="${escapeHtml(o.id)}" ${p.pairWithId === o.id ? 'selected' : ''}>${escapeHtml(o.name)}</option>`
@@ -1599,7 +1789,7 @@
               <td class="py-2.5 px-3 font-bold text-slate-400">${idx + 1}</td>
               <td class="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(p.name)}</td>
               <td class="py-2.5 px-3">
-                <select data-action="roster-tee" data-id="${escapeHtml(p.id)}" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold">
+                <select data-action="roster-tee" data-id="${escapeHtml(p.id)}" ${teeLocked ? 'disabled' : ''} title="${teeLocked ? 'Tee locked after scoring begins' : 'Change tee before teeing off'}" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed">
                   ${teeOptionsHtml(p.tee)}
                 </select>
               </td>
@@ -1623,6 +1813,17 @@
       }
 
       function renderTeams() {
+        const globalCountSel = document.getElementById('global-count-select');
+        if (globalCountSel) {
+          const equalSize = getEqualizedTeamSize();
+          const activeCount = getGlobalCountRule();
+          const defaultCount = getDefaultCountForSize(equalSize);
+          globalCountSel.innerHTML = Array.from({ length: equalSize }, (_, i) => i + 1)
+            .map(num => `<option value="${num}" ${num === activeCount ? 'selected' : ''}>${num} of ${equalSize}${num === defaultCount ? ' (Default)' : ''}</option>`)
+            .join('');
+          globalCountSel.disabled = state.teams.length === 0;
+        }
+
         const grid = document.getElementById('teams-grid');
         if (!grid) return;
         if (!state.teams.length) {
@@ -1632,24 +1833,31 @@
           grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-500 text-sm font-medium">${emptyMsg}</div>`;
           return;
         }
+
+        const equalSize = getEqualizedTeamSize();
+        const activeCount = getGlobalCountRule();
+
         grid.innerHTML = state.teams.map(t => {
           const members = getTeamMembers(t, true);
           const avgHcp = t.memberIds.length
             ? (t.memberIds.reduce((s, id) => s + (Number(getPlayerById(id)?.hcp) || 0), 0) / t.memberIds.length).toFixed(1)
             : '0.0';
-          const needsBlind = hasMixedTeamSizes() && getTeamBlindNeeded(t) > 0 && !state.blindDrawRevealed;
+          const blindNeeded = getTeamBlindNeeded(t);
+          const needsBlind = blindNeeded > 0 && !state.blindDrawRevealed;
           const teamPhones = members.filter(m => !m.isBlind).map(m => m.phone).filter(Boolean);
           const link = getTeamLink(t.id);
           const groupSms = buildSmsHref(teamPhones, `Lone Palm Golf (${t.name}) — Enter your scores here: ${link}`);
 
           return `
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-              <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between">
-                <div>
-                  <h3 class="text-base font-extrabold">${escapeHtml(t.name)}</h3>
-                  <p class="text-[11px] text-emerald-200 font-semibold">${t.memberIds.length} Players &bull; Avg HCP ${avgHcp}</p>
+              <div class="bg-emerald-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-base font-extrabold truncate">${escapeHtml(t.name)}</h3>
+                  <p class="text-[11px] text-emerald-200 font-semibold">${members.length}/${equalSize} Active Slots &bull; Count Best ${activeCount} &bull; Avg HCP ${avgHcp}</p>
                 </div>
-                ${needsBlind ? `<span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">Blind Draw Pending</span>` : ''}
+                <div class="flex items-center gap-2 shrink-0">
+                  ${needsBlind ? `<span class="px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase">Needs ${blindNeeded} Draw</span>` : ''}
+                </div>
               </div>
               <div class="p-4 flex-1 divide-y divide-slate-100">
                 ${members.map(m => {
@@ -1703,23 +1911,22 @@
           return;
         }
 
-        if (ui.participantMode && ui.participantTeamId) {
-          const matched = getTeamById(ui.participantTeamId);
-          ui.activeTeamId = matched ? matched.id : state.teams[0].id;
-        } else if (!getTeamById(ui.activeTeamId)) {
-          ui.activeTeamId = state.teams[0].id;
+        if (!getTeamById(ui.activeTeamId)) {
+          ui.activeTeamId = (ui.participantMode && ui.participantTeamId && getTeamById(ui.participantTeamId))
+            ? ui.participantTeamId
+            : state.teams[0].id;
         }
 
-        const visibleTeams = (ui.participantMode && ui.participantTeamId)
-          ? state.teams.filter(t => t.id === ui.activeTeamId)
-          : state.teams;
-
-        pills.innerHTML = visibleTeams.map(t => `
-          <button type="button" data-action="select-team" data-id="${escapeHtml(t.id)}"
-            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${t.id === ui.activeTeamId ? 'bg-golf-green text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-            ${escapeHtml(t.name)}
-          </button>
-        `).join('');
+        // All teams can view every other team's scorecard
+        pills.innerHTML = state.teams.map(t => {
+          const isOwn = ui.participantMode && ui.participantTeamId === t.id;
+          return `
+            <button type="button" data-action="select-team" data-id="${escapeHtml(t.id)}"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${t.id === ui.activeTeamId ? 'bg-golf-green text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              ${escapeHtml(t.name)}${isOwn ? ' ★' : ''}
+            </button>
+          `;
+        }).join('');
 
         const singleBtn = document.getElementById('btn-view-single');
         const gridBtn = document.getElementById('btn-view-grid');
@@ -1728,14 +1935,28 @@
 
         const team = getTeamById(ui.activeTeamId) || state.teams[0];
         if (!team) return;
+        const canEditThisTeam = canEditTeamScores(team.id);
         const h = Math.max(0, Math.min(17, Number(ui.activeHole) || 0));
         const holeData = getTeamHoleNetData(team, h);
-        const needsBlindBanner = hasMixedTeamSizes() && getTeamBlindNeeded(team) > 0 && !state.blindDrawRevealed;
-        const blindBannerHtml = needsBlindBanner
-          ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold mb-3">
-               Blind Draw: Pending (After Round) — ${getTeamBlindNeeded(team)} player(s) will be drawn from the ${getMaxTeamSize()}-man team(s)
-             </div>`
-          : '';
+        const blindNeeded = getTeamBlindNeeded(team);
+        const needsBlindBanner = blindNeeded > 0 && !state.blindDrawRevealed;
+
+        let statusBannerHtml = '';
+        if (state.roundFinalized) {
+          statusBannerHtml += `<div class="bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold mb-3">
+            Round ${escapeHtml(state.roundCode)} is Finalized — score editing is locked.
+          </div>`;
+        } else if (!canEditThisTeam) {
+          const ownTeam = getTeamById(ui.participantTeamId);
+          statusBannerHtml += `<div class="bg-slate-100 border border-slate-300 text-slate-800 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold mb-3">
+            Viewing <span class="font-extrabold">${escapeHtml(team.name)}</span> (Read-Only) — you can only edit scores for ${escapeHtml(ownTeam ? ownTeam.name : 'your own team')}.
+          </div>`;
+        }
+        if (needsBlindBanner) {
+          statusBannerHtml += `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-extrabold mb-3">
+            Blind Draw Needed (${blindNeeded}) — Equalizing to ${getEqualizedTeamSize()} players per team (Count best ${holeData.countRule})
+          </div>`;
+        }
 
         if (ui.scoreViewMode === 'single') {
           const jumpBtns = Array.from({ length: 18 }, (_, i) => {
@@ -1754,6 +1975,7 @@
             const p = e.player;
             const yds = getHoleYardage(p.tee, h);
             const displayVal = e.gross === null ? '' : e.gross;
+            const showEditableControls = !p.isBlind && canEditThisTeam;
             return `
               <div class="p-4 flex flex-wrap items-center justify-between gap-3 ${e.counted ? 'bg-emerald-50/70' : 'bg-white'}">
                 <div class="min-w-0 flex-1">
@@ -1770,14 +1992,14 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                  ${!p.isBlind ? `
+                  ${showEditableControls ? `
                     <button type="button" data-action="step-score" data-player="${escapeHtml(p.id)}" data-hole="${h}" data-delta="-1"
                       class="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-900 text-2xl font-black flex items-center justify-center border border-slate-300 cursor-pointer">−</button>
                     <input type="number" inputmode="numeric" data-action="input-score" data-player="${escapeHtml(p.id)}" data-hole="${h}" value="${displayVal}" placeholder="—"
                       class="w-16 h-12 rounded-2xl border-2 border-slate-300 text-center text-2xl font-black text-slate-900 focus:border-emerald-700 focus:outline-none" />
                     <button type="button" data-action="step-score" data-player="${escapeHtml(p.id)}" data-hole="${h}" data-delta="1"
                       class="w-12 h-12 rounded-2xl bg-golf-green hover-bg-golf-green active:scale-95 text-white text-2xl font-black flex items-center justify-center shadow-sm cursor-pointer">+</button>
-                  ` : `<div class="w-16 h-12 rounded-2xl bg-amber-100 text-amber-900 text-2xl font-black flex items-center justify-center">${displayVal === '' ? '—' : displayVal}</div>`}
+                  ` : `<div class="w-16 h-12 rounded-2xl ${p.isBlind ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-800'} text-2xl font-black flex items-center justify-center">${displayVal === '' ? '—' : displayVal}</div>`}
                   <div class="w-12 text-center">
                     <div class="text-[10px] font-bold uppercase text-slate-400">Net</div>
                     <div class="text-xl font-black ${e.counted ? 'text-golf-green' : 'text-slate-700'}">${e.net === null ? '—' : e.net}</div>
@@ -1787,7 +2009,7 @@
             `;
           }).join('');
 
-          container.innerHTML = blindBannerHtml + `
+          container.innerHTML = statusBannerHtml + `
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
               <div class="bg-golf-green text-white px-4 py-4 flex items-center justify-between gap-2">
                 <button type="button" data-action="nav-hole" data-delta="-1" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-black cursor-pointer">◀ Back</button>
@@ -1807,7 +2029,7 @@
               </div>
 
               <div class="px-4 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between text-sm font-extrabold">
-                <span class="text-slate-600">Team Best ${holeData.countRule} Net</span>
+                <span class="text-slate-600">Team Best ${holeData.countRule} Net (of ${getEqualizedTeamSize()})</span>
                 <span class="text-golf-green text-lg font-black">${holeData.teamNet === null ? '—' : `${holeData.teamNet} (${fmtVsPar(holeData.teamVsPar)})`}</span>
               </div>
             </div>
@@ -1838,6 +2060,7 @@
 
             const rows = members.map(m => {
               const arr = ensureScoreArray(m.id);
+              const showInput = !m.isBlind && canEditThisTeam;
               const cells = Array.from({ length: end - start }, (_, i) => {
                 const hi = start + i;
                 const val = arr[hi];
@@ -1845,10 +2068,10 @@
                 const entry = d.entries.find(e => e.player.id === m.id && e.player.isBlind === m.isBlind);
                 return `
                   <td class="p-1 border-l border-slate-100 text-center ${entry?.counted ? 'bg-emerald-50' : ''}">
-                    ${!m.isBlind ? `
+                    ${showInput ? `
                       <input type="number" inputmode="numeric" data-action="input-score" data-player="${escapeHtml(m.id)}" data-hole="${hi}" value="${val === null ? '' : val}"
                         class="w-10 h-9 rounded-lg border border-slate-200 text-center text-xs font-black focus:border-emerald-700 focus:outline-none" />
-                    ` : `<span class="text-xs font-black text-amber-900">${val === null ? '—' : val}</span>`}
+                    ` : `<span class="text-xs font-black ${m.isBlind ? 'text-amber-900' : 'text-slate-800'}">${val === null ? '—' : val}</span>`}
                   </td>
                 `;
               }).join('');
@@ -1877,7 +2100,7 @@
             `;
           };
 
-          container.innerHTML = blindBannerHtml + `<div class="space-y-4">
+          container.innerHTML = statusBannerHtml + `<div class="space-y-4">
             ${renderNine('Front 9 (Holes 1–9)', 0, 9, false)}
             ${renderNine('Back 9 (Holes 10–18)', 9, 18, true)}
           </div>`;
@@ -1897,11 +2120,11 @@
         const btnReveal = document.getElementById('btn-reveal-blind-draw');
         const btnRedraw = document.getElementById('btn-redraw-blind-draw');
         if (blindCard && btnReveal && btnRedraw) {
-          if (hasMixedTeamSizes()) {
+          if (hasAnyTeamNeedingDraw()) {
             blindCard.classList.remove('hidden');
             if (!state.blindDrawRevealed) {
               setText('blind-draw-card-title', 'Post-Round Blind Draw Pending');
-              setText('blind-draw-card-desc', 'Mixed team sizes detected. Reveal the random draw anytime to finalize net payouts.');
+              setText('blind-draw-card-desc', `Equalizing teams to ${getEqualizedTeamSize()} players per team. Reveal the random draw to fill shorter teams.`);
               btnReveal.classList.remove('hidden');
               btnRedraw.classList.add('hidden');
             } else {
@@ -1925,11 +2148,12 @@
             const isF = res.frontWinners.includes(ts.team.id);
             const isB = res.backWinners.includes(ts.team.id);
             const isT = res.totalWinners.includes(ts.team.id);
+            const ruleCount = getTeamCountRule(ts.team);
             return `
               <tr class="hover:bg-slate-50">
                 <td class="py-3 px-4 font-extrabold text-slate-900">
                   ${escapeHtml(ts.team.name)}
-                  <div class="text-[10px] text-slate-400 font-semibold">${ts.totalHoles}/18 holes</div>
+                  <div class="text-[10px] text-slate-400 font-semibold">${ts.totalHoles}/18 holes &bull; Best ${ruleCount} of ${getEqualizedTeamSize()}</div>
                 </td>
                 <td class="py-3 px-3 text-center font-bold ${isF ? 'text-golf-green' : 'text-slate-700'}">${fmtVsPar(ts.frontVsPar)} ${isF ? '★' : ''}</td>
                 <td class="py-3 px-3 text-center font-bold ${isB ? 'text-golf-green' : 'text-slate-700'}">${fmtVsPar(ts.backVsPar)} ${isB ? '★' : ''}</td>
@@ -2116,6 +2340,7 @@
         };
         state.players.push(p);
         ensureScoreArray(p.id);
+        syncTeamDefaultCounts(false);
         if (nameEl) nameEl.value = '';
         if (hcpEl) hcpEl.value = '';
         if (phoneEl) phoneEl.value = '';
@@ -2168,6 +2393,18 @@
       }
 
       function setPlayerScore(playerId, holeIdx, val) {
+        if (state.roundFinalized) {
+          showToast('This round is finalized. Reopen it first to change scores.', 'error');
+          renderScorecards();
+          return;
+        }
+        const team = state.teams.find(t => t.memberIds.includes(playerId));
+        if (team && !canEditTeamScores(team.id)) {
+          showToast('You can only edit scores for your own team.', 'error');
+          renderScorecards();
+          return;
+        }
+
         const arr = ensureScoreArray(playerId);
         if (val === '' || val === null || isNaN(Number(val))) {
           arr[holeIdx] = null;
@@ -2179,10 +2416,39 @@
         saveLocal();
         renderScorecards();
         renderPayouts();
-        if (holeIdx === 10) {
-          const team = state.teams.find(t => t.memberIds.includes(playerId));
-          if (team) checkBirdieBoxReminder(team.id, 10);
+        if (holeIdx === 10 && team) {
+          checkBirdieBoxReminder(team.id, 10);
         }
+      }
+
+      function openFinalizeModal() {
+        setText('finalize-modal-code', state.roundCode);
+        const modal = document.getElementById('modal-finalize-confirm');
+        if (modal) modal.classList.remove('hidden');
+      }
+
+      function finalizeRound() {
+        state.roundFinalized = true;
+        state.roundLocked = true;
+        state.manualUnlock = false;
+        const modal = document.getElementById('modal-finalize-confirm');
+        if (modal) modal.classList.add('hidden');
+        saveLocal();
+        renderAll();
+        showToast(`Round ${state.roundCode} finalized!`, 'success');
+      }
+
+      function reopenRound() {
+        if (ui.participantMode) {
+          showToast('Admin access required to reopen a finalized round.', 'error');
+          return;
+        }
+        state.roundFinalized = false;
+        state.roundLocked = true;
+        state.manualUnlock = false;
+        saveLocal();
+        renderAll();
+        showToast(`Round ${state.roundCode} reopened for editing.`, 'info');
       }
 
       function startNewGame() {
@@ -2190,30 +2456,28 @@
           showToast('Admin access required to start a new game.', 'error');
           return;
         }
-        state.roundCode = generateRoundCode();
-        state.roundLocked = false;
-        state.manualUnlock = false;
-        state.players = [];
-        state.teams = [];
-        state.scores = {};
-        state.pitchers = [];
-        state.blindDrawRevealed = false;
-        state.smsSent = {};
-        state.birdieBoxShown = {};
+        const keepPool = Array.isArray(state.masterPool) ? state.masterPool.slice() : [];
+        const nextCode = generateRoundCode();
+
+        state = Object.assign({ masterPool: keepPool }, getDefaultRoundFields(nextCode));
         ui.seenPitcherIds.clear();
         ui.activeTeamId = null;
         ui.activeHole = 0;
         ui.activeTab = 'roster';
+        ui.awaitingCloudRound = false;
+
         const confirmModal = document.getElementById('modal-new-game-confirm');
         if (confirmModal) confirmModal.classList.add('hidden');
+
+        syncParticipantUrl();
         try {
           if (typeof window.setCloudRoundId === 'function') {
-            window.setCloudRoundId(state.roundCode);
+            window.setCloudRoundId(nextCode);
           }
         } catch (err) {}
         saveLocal();
         renderAll();
-        showToast(`New game started (${state.roundCode}). Add players to begin!`, 'success');
+        showToast(`New game started (${nextCode}). Previous round scores cleared.`, 'success');
       }
 
       function submitJoinCode() {
@@ -2223,26 +2487,16 @@
           showToast('Please enter the 4-character round code (e.g. LP29).', 'error');
           return;
         }
-        state.roundCode = code;
-        state.teams = [];
-        state.players = [];
-        state.scores = {};
-        state.pitchers = [];
-        ui.seenPitcherIds.clear();
         ui.participantMode = true;
         ui.isPreviewingTeam = false;
         ui.participantTeamId = null;
-        ui.activeTeamId = null;
         ui.activeTab = 'scorecards';
-        ui.awaitingCloudRound = true;
+        prepareRoundSwitch(code);
         syncParticipantUrl();
 
         const modal = document.getElementById('modal-join-game');
         if (modal) modal.classList.add('hidden');
 
-        if (typeof window.setCloudRoundId === 'function') {
-          window.setCloudRoundId(code);
-        }
         renderAll();
         showToast(`Joining Round ${code}...`, 'info');
       }
@@ -2277,6 +2531,22 @@
 
             if (target.closest('#btn-join-game-submit')) {
               submitJoinCode();
+              return;
+            }
+
+            if (target.closest('#btn-finalize-round') || target.closest('#btn-finalize-round-payouts')) {
+              if (state.roundFinalized) return;
+              openFinalizeModal();
+              return;
+            }
+
+            if (target.closest('#btn-confirm-finalize-round')) {
+              finalizeRound();
+              return;
+            }
+
+            if (target.closest('#btn-reopen-round')) {
+              reopenRound();
               return;
             }
 
@@ -2334,8 +2604,8 @@
                 showToast('Admin access required to start a new game.', 'error');
                 return;
               }
-              if (isRoundActivelyLocked()) {
-                showToast('This round is actively in play and locked against New Game. Tap Unlock Round first.', 'error');
+              if (!state.roundFinalized && isRoundActivelyLocked()) {
+                showToast('This round is actively in play and locked against New Game. Finalize or tap Unlock Round first.', 'error');
                 return;
               }
               const modal = document.getElementById('modal-new-game-confirm');
@@ -2378,6 +2648,7 @@
               state.players = state.players.filter(p => p.id !== id);
               state.teams.forEach(t => { t.memberIds = t.memberIds.filter(mid => mid !== id); });
               refreshAllTeamNames();
+              syncTeamDefaultCounts(false);
               saveLocal();
               renderAll();
               return;
@@ -2411,6 +2682,7 @@
               });
               state.players = selected.concat(keepCustom);
               state.players.forEach(p => ensureScoreArray(p.id));
+              syncTeamDefaultCounts(false);
               const modal = document.getElementById('modal-master-picker');
               if (modal) modal.classList.add('hidden');
               saveLocal();
@@ -2439,6 +2711,7 @@
                 ensureScoreArray(p.id);
                 count++;
               });
+              syncTeamDefaultCounts(false);
               if (ta) ta.value = '';
               const modal = document.getElementById('modal-bulk-paste');
               if (modal) modal.classList.add('hidden');
@@ -2460,12 +2733,17 @@
               if (!ui.pendingTeeChange) return;
               const p = getPlayerById(ui.pendingTeeChange.playerId);
               if (p) {
-                const newHcp = Number(document.getElementById('tee-change-hcp-input')?.value) || 0;
+                const rawHcp = (document.getElementById('tee-change-hcp-input')?.value || '').trim();
+                const parsedHcp = Number(rawHcp);
+                if (rawHcp === '' || isNaN(parsedHcp)) {
+                  showToast('Please enter a valid handicap number for this tee.', 'error');
+                  return;
+                }
                 p.tee = ui.pendingTeeChange.newTee;
-                p.hcp = newHcp;
+                p.hcp = parsedHcp;
                 if (document.getElementById('tee-change-update-master')?.checked && p.masterId) {
                   const m = state.masterPool.find(x => x.id === p.masterId);
-                  if (m) { m.tee = p.tee; m.hcp = newHcp; }
+                  if (m) { m.tee = p.tee; m.hcp = parsedHcp; }
                 }
               }
               refreshAllTeamNames();
@@ -2474,7 +2752,7 @@
               ui.pendingTeeChange = null;
               saveLocal();
               renderAll();
-              showToast('Tee & handicap updated!', 'success');
+              showToast('Tee & handicap updated before tee off!', 'success');
               return;
             }
 
@@ -2602,6 +2880,22 @@
             const el = e.target;
             if (!el) return;
 
+            if (el.id === 'global-count-select') {
+              const equalSize = getEqualizedTeamSize();
+              state.scoresToCount = Math.max(1, Math.min(equalSize, parseInt(el.value, 10) || 1));
+              if (!hasAnyTeamNeedingDraw()) {
+                state.blindDrawRevealed = false;
+                state.teams.forEach(t => { t.blindDrawIds = []; });
+              }
+              saveLocal();
+              renderAll();
+              const drawMsg = hasAnyTeamNeedingDraw()
+                ? ` — blind draw needed to reach ${equalSize} players/team`
+                : ` — all teams equalized at ${equalSize} players`;
+              showToast(`Counting top ${state.scoresToCount} net score${state.scoresToCount > 1 ? 's' : ''} per team${drawMsg}`, 'info');
+              return;
+            }
+
             if (el.dataset.pickerId) {
               const id = el.dataset.pickerId;
               if (el.checked) ui.pickerSelectedIds.add(id);
@@ -2651,12 +2945,18 @@
               }
               if (el.dataset.action === 'roster-tee') {
                 const newTee = el.value;
+                if (newTee === p.tee) return;
+                if (isRoundStartedForPlayer(rosterId)) {
+                  el.value = p.tee;
+                  showToast('Tee cannot be changed after scores are entered for this round.', 'error');
+                  return;
+                }
                 ui.pendingTeeChange = { playerId: rosterId, oldTee: p.tee, newTee };
                 const desc = document.getElementById('tee-change-desc');
                 const inp = document.getElementById('tee-change-hcp-input');
                 const chk = document.getElementById('tee-change-update-master');
                 const modal = document.getElementById('modal-tee-change');
-                if (desc) desc.textContent = `${p.name}: ${p.tee} → ${newTee}`;
+                if (desc) desc.textContent = `${p.name}: ${p.tee} → ${newTee} (${getTotalYardage(newTee)} yds)`;
                 if (inp) inp.value = p.hcp;
                 if (chk) chk.checked = !!p.masterId;
                 if (modal) modal.classList.remove('hidden');
@@ -2706,14 +3006,13 @@
         bindEvents();
         try {
           populateCourseReference();
-          loadLocal();
-          refreshAllTeamNames();
-          updateLockFlag();
 
           const params = new URLSearchParams(window.location.search);
-          const urlRound = (params.get('round') || '').trim();
+          const urlRound = (params.get('round') || '').trim().toUpperCase();
           const urlTeam = (params.get('team') || '').trim();
           const urlJoin = params.get('join');
+
+          loadLocal(urlRound || null);
 
           if (urlJoin === '1') {
             ui.participantMode = true;
@@ -2745,6 +3044,9 @@
             ui.activeTeamId = state.teams[0] ? state.teams[0].id : null;
           }
 
+          refreshAllTeamNames();
+          syncTeamDefaultCounts(false);
+          updateLockFlag();
           renderAll();
 
           if (typeof window.setCloudRoundId === 'function') {
@@ -2786,7 +3088,7 @@
       const db = getFirestore(app);
 
       const params = new URLSearchParams(window.location.search);
-      let currentRoundId = (params.get("round") || "LP01").trim() || "LP01";
+      let currentRoundId = ((params.get("round") || "LP01").trim() || "LP01").toUpperCase();
       let roundRef = doc(db, "rounds", currentRoundId);
       const poolRef = doc(db, "masterPool", "default");
       let unsubscribeRound = null;
@@ -2794,7 +3096,7 @@
       let isRemoteUpdate = false;
 
       async function subscribeToRound(roundId) {
-        const targetId = String(roundId || "LP01").trim() || "LP01";
+        const targetId = (String(roundId || "LP01").trim() || "LP01").toUpperCase();
         if (unsubscribeRound) {
           try { unsubscribeRound(); } catch (e) {}
           unsubscribeRound = null;
@@ -2805,8 +3107,9 @@
         try {
           const snap = await getDoc(roundRef);
           if (snap.exists() && typeof window.applyRemoteRoundData === "function") {
+            const data = Object.assign({ roundCode: currentRoundId }, snap.data(), { roundCode: currentRoundId });
             isRemoteUpdate = true;
-            window.applyRemoteRoundData(snap.data());
+            window.applyRemoteRoundData(data);
             isRemoteUpdate = false;
           } else if (typeof window.setCloudRoundLoading === "function") {
             window.setCloudRoundLoading(false);
@@ -2819,8 +3122,9 @@
 
         unsubscribeRound = onSnapshot(roundRef, (snap) => {
           if (snap.exists() && typeof window.applyRemoteRoundData === "function") {
+            const data = Object.assign({ roundCode: currentRoundId }, snap.data(), { roundCode: currentRoundId });
             isRemoteUpdate = true;
-            window.applyRemoteRoundData(snap.data());
+            window.applyRemoteRoundData(data);
             isRemoteUpdate = false;
           } else if (typeof window.setCloudRoundLoading === "function") {
             window.setCloudRoundLoading(false);
@@ -2853,19 +3157,19 @@
       };
 
       window.setCloudRoundId = (newRoundId) => {
-        const targetId = String(newRoundId || "").trim();
+        const targetId = String(newRoundId || "").trim().toUpperCase();
         if (!targetId) return;
         subscribeToRound(targetId);
       };
 
       window.syncRoundToCloud = async (roundData) => {
         if (isRemoteUpdate) return;
-        const targetId = String(roundData?.roundCode || currentRoundId || "LP01").trim() || "LP01";
+        const targetId = (String(roundData?.roundCode || currentRoundId || "LP01").trim() || "LP01").toUpperCase();
         if (targetId !== currentRoundId) {
           await subscribeToRound(targetId);
         }
         try {
-          await setDoc(roundRef, roundData, { merge: true });
+          await setDoc(roundRef, Object.assign({}, roundData, { roundCode: targetId }), { merge: true });
         } catch (err) {}
       };
 
